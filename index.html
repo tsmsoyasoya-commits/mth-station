@@ -284,6 +284,16 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
     <div class="tablerow"><span data-ja="テーマ" data-en="Theme">テーマ</span><select id="theme" onchange="setTheme(this.value)"><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
   </div>
   <div class="card">
+  <b data-ja="年金デーの表示" data-en="Pension display">年金デーの表示</b>
+  <div class="tablerow">
+    <span data-ja="年金デーを表示する" data-en="Show pension days">年金デーを表示する</span>
+    <input type="checkbox" id="showPension" onchange="setPensionDisplay(this.checked)">
+  </div>
+  <p class="note" data-ja="OFFにすると、MONEYとTIMEから年金デーが非表示になります。登録済みの受取記録は削除されません。" data-en="Turn off to hide pension days from MONEY and TIME. Saved payment records will remain.">
+    OFFにすると、MONEYとTIMEから年金デーが非表示になります。登録済みの受取記録は削除されません。
+  </p>
+</div>
+  <div class="card">
     <b data-ja="通知" data-en="Notifications">通知</b>
     <p class="note" data-ja="予定通知機能は今後対応予定です。現在は通知送信に対応していません。" data-en="Event notifications are planned but not active yet.">予定通知機能は今後対応予定です。現在は通知送信に対応していません。</p>
   </div>
@@ -326,7 +336,7 @@ data.steps=data.steps||{};
 data.goal=data.goal||8000;
 data.customCategories=data.customCategories||[];
 data.pensions=data.pensions||{};
-
+if(data.showPension===undefined)data.showPension=true;
 let lang=localStorage.getItem('mthlang')||'ja';
 let theme=localStorage.getItem('mththeme')||'light';
 let viewDate=new Date(today.getFullYear(),today.getMonth(),1);
@@ -355,6 +365,10 @@ function showPage(p){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
  if(p==='time')renderCalendar();
+}
+function setPensionDisplay(v){
+  data.showPension=v;
+  save();
 }
 function setTheme(v){
  theme=v;localStorage.setItem('mththeme',v);
@@ -591,6 +605,10 @@ function savePensionActual(e,date){
  closeModal();save();
 }
 function renderPensionList(){
+if(!data.showPension){
+  $('pensionList').innerHTML='';
+  return;
+}
  let years=[today.getFullYear(),today.getFullYear()+1];
  let items=years.flatMap(y=>getPensionDays(y));
  $('pensionList').innerHTML=items.map(p=>{
@@ -620,7 +638,7 @@ function renderCalendar(){
  for(let i=0;i<42;i++){
   let d=new Date(start);d.setDate(start.getDate()+i);let k=iso(d);
   let ev=data.events.filter(x=>x.date===k),pay=data.paydays.filter(x=>x.date===k);
-  let pension=getPensionDays(d.getFullYear()).some(x=>x.date===k);
+  let pension=data.showPension&&getPensionDays(d.getFullYear()).some(x=>x.date===k);
   let labels='';
   ev.slice(0,2).forEach(x=>{let c=colorFor(x);labels+=`<span class="daylabel" style="background:${c[0]};color:${c[1]}">${esc(x.title)}</span>`});
   if(pay.length)labels+=`<span class="daylabel paylabel">${msg('給料日','Payday')}</span>`;
@@ -661,7 +679,7 @@ function renderDayEvents(){
  $('selectedLabel').textContent=d.toLocaleDateString(lang==='ja'?'ja-JP':'en-US',{month:'long',day:'numeric',weekday:'short'})+' '+msg('の予定','events');
  let ev=data.events.filter(x=>x.date===selected),pay=data.paydays.filter(x=>x.date===selected),html='';
  pay.forEach(p=>html+=`<div class="event"><div class="event-actions"><b>💰 ${esc(p.name)}</b>${p.actual===null?`<button class="secondary" onclick="openActual(${p.id})">${msg('受取金額を入力','Enter amount')}</button>`:''}</div><div class="note">${p.actual===null?msg('受取金額の入力待ち','Amount pending'):money(p.actual)}</div></div>`);
- let pension=getPensionDays(d.getFullYear()).find(x=>x.date===selected);
+ let pension=data.showPension?getPensionDays(d.getFullYear()).find(x=>x.date===selected):null;
  if(pension){
   let p=data.pensions[selected],actual=p?p.actual:null;
   html+=`<div class="event pension-card">
@@ -725,6 +743,7 @@ function render(){
 document.documentElement.dataset.theme=theme;
 $('theme').value=theme;
 $('language').value=lang;
+$('showPension').checked=data.showPension;
 setLang(lang);
 setTheme(theme);
 render();
