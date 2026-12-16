@@ -73,38 +73,20 @@ button{cursor:pointer}
   padding:11px 12px;outline:none;
 }
 .field textarea{min-height:75px;resize:vertical}
-
-/* iPhone / iOS input support */
 input,textarea,select{
-  -webkit-appearance:none;
-  appearance:none;
-  -webkit-user-select:text!important;
-  user-select:text!important;
-  -webkit-touch-callout:default;
-  pointer-events:auto!important;
-  touch-action:manipulation;
-  caret-color:var(--accent);
+  -webkit-appearance:none;appearance:none;
+  -webkit-user-select:text!important;user-select:text!important;
+  -webkit-touch-callout:default;pointer-events:auto!important;
+  touch-action:manipulation;caret-color:var(--accent);
 }
-input,textarea{
-  cursor:text;
-  position:relative;
-  z-index:1;
-}
-input:focus,textarea:focus,select:focus{
-  outline:2px solid var(--accent);
-  outline-offset:1px;
-}
+input,textarea{cursor:text;position:relative;z-index:1}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 input[type="checkbox"]{
-  -webkit-appearance:checkbox;
-  appearance:auto;
-  width:18px;height:18px;
-  vertical-align:middle;
+  -webkit-appearance:checkbox;appearance:auto;
+  width:18px;height:18px;vertical-align:middle;
 }
 .field label{touch-action:manipulation}
-.modal,.modal *{
-  -webkit-user-select:text;
-  user-select:text;
-}
+.modal,.modal *{-webkit-user-select:text;user-select:text}
 .listitem{padding:11px 0;border-bottom:1px solid var(--line)}
 .listitem:last-child{border:0}
 .income{color:var(--green)}
@@ -144,6 +126,7 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   border-radius:4px;padding:2px 3px;font-size:9px;font-weight:650;
 }
 .paylabel{background:#dcfce7;color:#166534}
+.pensionlabel{background:#dbeafe;color:#1e40af}
 .morelabel{font-size:9px;color:var(--muted);text-align:center}
 .event{padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:11px;margin:8px 0}
 .event-title{display:inline-block;border-radius:6px;padding:3px 7px;font-weight:750}
@@ -154,27 +137,21 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
 .bigsteps{font-size:38px;font-weight:850}
 .tablerow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .empty{text-align:center;padding:18px;color:var(--muted);font-size:13px}
-
-/* iPhone-friendly modal */
+.custom-tag{display:inline-block;background:var(--soft);color:var(--accent);padding:3px 7px;border-radius:6px;font-size:11px}
+.pension-card{border-left:4px solid #4c83d9}
 .modalback{
   position:fixed;inset:0;z-index:100;
   display:none;align-items:center;justify-content:center;
-  padding:16px;
-  background:rgba(16,22,41,.22);
-  -webkit-backdrop-filter:blur(5px);
-  backdrop-filter:blur(5px);
+  padding:16px;background:rgba(16,22,41,.22);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
 }
 .modalback.show{display:flex}
 .modal{
-  position:relative;z-index:101;
-  width:100%;max-width:560px;max-height:85vh;
-  overflow-y:auto;overflow-x:hidden;
-  -webkit-overflow-scrolling:touch;
+  position:relative;z-index:101;width:100%;max-width:560px;max-height:85vh;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   background:var(--panel);color:var(--text);
-  border:1px solid var(--line);border-radius:21px;
-  padding:20px 17px;
-  box-shadow:0 18px 60px #10162930;
-  transform:translateZ(0);
+  border:1px solid var(--line);border-radius:21px;padding:20px 17px;
+  box-shadow:0 18px 60px #10162930;transform:translateZ(0);
 }
 .modal h3{margin:0 0 13px}
 .close{
@@ -182,10 +159,8 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   width:32px;height:32px;background:var(--bg);color:var(--muted);
 }
 .modal .field input,.modal .field select,.modal .field textarea{
-  position:relative;z-index:102;
-  pointer-events:auto!important;
-  -webkit-user-select:text!important;
-  user-select:text!important;
+  position:relative;z-index:102;pointer-events:auto!important;
+  -webkit-user-select:text!important;user-select:text!important;
 }
 @media(min-width:650px){
   body{padding-bottom:25px}
@@ -215,24 +190,42 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
     <div class="amount" id="balance">¥0</div>
     <div class="stats">
       <div class="stat"><small data-ja="収入" data-en="INCOME">収入</small><b id="income">¥0</b></div>
-      <div class="stat"><small data-ja="支出" data-en="EXPENSES">支出</small><b id="expenses">¥0</b></div>
+      <div class="stat"><small data-ja="支出" data-en="EXPENSES">EXPENSES</small><b id="expenses">¥0</b></div>
     </div>
   </div>
+
   <div class="row">
     <div class="section-title" data-ja="予算の状況" data-en="Budget overview">予算の状況</div>
     <button class="secondary" onclick="openBudget()" data-ja="予算を設定" data-en="Set budget">予算を設定</button>
   </div>
   <div class="card" id="budgets"></div>
+
   <div class="row">
     <div class="section-title" data-ja="最近の記録" data-en="Recent records">最近の記録</div>
     <button class="secondary" onclick="openRecord()" data-ja="+ 記録" data-en="+ Add">+ 記録</button>
   </div>
   <div class="card" id="records"></div>
+
+  <div class="row">
+    <div class="section-title" data-ja="カスタム項目" data-en="Custom categories">カスタム項目</div>
+    <button class="secondary" onclick="openCustomCategories()" data-ja="項目を管理" data-en="Manage">項目を管理</button>
+  </div>
+  <div class="card">
+    <p class="note" data-ja="通常のカテゴリーにない収入・支出項目を自由に追加できます。" data-en="Create your own income and expense categories.">通常のカテゴリーにない収入・支出項目を自由に追加できます。</p>
+    <div id="customCategoryList"></div>
+  </div>
+
   <div class="section-title" data-ja="給料日の登録" data-en="Paydays">給料日の登録</div>
   <div class="card">
     <p class="note" data-ja="給料日を登録するとカレンダーにも表示されます。実際に受け取った日に金額を記録してください。" data-en="Registered paydays also appear on your calendar. Record the actual amount when received.">給料日を登録するとカレンダーにも表示されます。実際に受け取った日に金額を記録してください。</p>
     <button class="secondary" onclick="openPayday()" data-ja="＋ 給料日を登録" data-en="+ Add payday">＋ 給料日を登録</button>
     <div id="paydays"></div>
+  </div>
+
+  <div class="section-title" data-ja="年金デー" data-en="Pension payment days">年金デー</div>
+  <div class="card pension-card">
+    <p class="note" data-ja="公的年金の支給日を自動表示します。原則として偶数月の15日で、土日祝日にあたる場合は直前の平日に変更されます。" data-en="Pension payments are normally made on the 15th of every even-numbered month. If it falls on a weekend or national holiday, payment is made on the previous business day.">公的年金の支給日を自動表示します。原則として偶数月の15日で、土日祝日にあたる場合は直前の平日に変更されます。</p>
+    <div id="pensionList"></div>
   </div>
 </section>
 
@@ -324,13 +317,15 @@ const todayISO=iso(today);
 
 let data;
 try{data=JSON.parse(localStorage.getItem('mthdata')||'null')}catch(e){data=null}
-if(!data)data={records:[],events:[],paydays:[],budgets:{Food:30000,Utilities:12000,Water:5000,Personal:10000},steps:{},goal:8000};
+if(!data)data={records:[],events:[],paydays:[],budgets:{Food:30000,Utilities:12000,Water:5000,Personal:10000},steps:{},goal:8000,customCategories:[],pensions:{}};
 data.records=data.records||[];
 data.events=data.events||[];
 data.paydays=data.paydays||[];
 data.budgets=data.budgets||{};
 data.steps=data.steps||{};
 data.goal=data.goal||8000;
+data.customCategories=data.customCategories||[];
+data.pensions=data.pensions||{};
 
 let lang=localStorage.getItem('mthlang')||'ja';
 let theme=localStorage.getItem('mththeme')||'light';
@@ -343,8 +338,12 @@ function money(n){return new Intl.NumberFormat(lang==='ja'?'ja-JP':'en-US',{styl
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function save(){localStorage.setItem('mthdata',JSON.stringify(data));render()}
 function categoryLabel(c){
- const ja={Food:'食費',Utilities:'光熱費',Water:'水道代',Personal:'自由費',Other:'その他',Salary:'給料'};
- const en={Food:'Food',Utilities:'Utilities',Water:'Water',Personal:'Personal',Other:'Other',Salary:'Salary'};
+ const ja={Food:'食費',Utilities:'光熱費',Water:'水道代',Personal:'自由費',Other:'その他',Salary:'給料',Pension:'年金'};
+ const en={Food:'Food',Utilities:'Utilities',Water:'Water',Personal:'Personal',Other:'Other',Salary:'Salary',Pension:'Pension'};
+ if(String(c).startsWith('custom:')){
+  let item=data.customCategories.find(x=>x.id===String(c).slice(7));
+  return item?item.name:msg('カスタム項目','Custom category');
+ }
  return (lang==='ja'?ja:en)[c]||c;
 }
 function deleteAll(){
@@ -375,22 +374,75 @@ function openModal(html){
 function closeModal(){$('modal').classList.remove('show')}
 function closeIfBackdrop(e){if(e.target===$('modal'))closeModal()}
 
+/* Custom categories */
+function openCustomCategories(){
+ openModal(`
+ <h3>${msg('カスタム項目の管理','Manage custom categories')}</h3>
+ <form onsubmit="addCustomCategory(event)">
+  <div class="field"><label>${msg('項目の種類','Category type')}</label>
+   <select name="type"><option value="income">${msg('収入','Income')}</option><option value="expense">${msg('支出','Expense')}</option></select>
+  </div>
+  <div class="field"><label>${msg('項目名','Category name')}</label>
+   <input name="name" maxlength="24" required placeholder="${msg('例：臨時収入、医療費','e.g. Extra income, Medical costs')}">
+  </div>
+  <button class="primary full" type="submit">${msg('項目を追加','Add category')}</button>
+ </form>
+ <div class="section-title">${msg('登録済みの項目','Saved categories')}</div>
+ <div id="customManageList">${customCategoryHTML()}</div>
+ `);
+}
+function customCategoryHTML(){
+ if(!data.customCategories.length)return `<div class="empty">${msg('カスタム項目はありません','No custom categories')}</div>`;
+ return data.customCategories.map(c=>`
+ <div class="listitem row">
+  <div><b>${esc(c.name)}</b><div class="note">${c.type==='income'?msg('収入項目','Income'):msg('支出項目','Expense')}</div></div>
+  <button class="ghost event-delete" onclick="deleteCustomCategory('${esc(c.id)}')">${msg('削除','Delete')}</button>
+ </div>`).join('');
+}
+function addCustomCategory(e){
+ e.preventDefault();
+ let f=new FormData(e.target),name=String(f.get('name')).trim(),type=f.get('type');
+ if(!name)return;
+ if(data.customCategories.some(c=>c.name.toLowerCase()===name.toLowerCase()&&c.type===type)){
+  alert(msg('同じ名前の項目がすでにあります。','A category with this name already exists.'));return;
+ }
+ data.customCategories.push({id:String(Date.now()),name,type});
+ save();
+ openCustomCategories();
+}
+function deleteCustomCategory(id){
+ let c=data.customCategories.find(x=>x.id===id);if(!c)return;
+ if(!confirm(msg(`「${c.name}」を削除しますか？過去の記録は残ります。`,`Delete "${c.name}"? Existing records will remain.`)))return;
+ data.customCategories=data.customCategories.filter(x=>x.id!==id);
+ save();openCustomCategories();
+}
+function updateCategoryOptions(){
+ let type=$('recordType').value;
+ let options=type==='income'
+  ?[['Salary',categoryLabel('Salary')],['Pension',categoryLabel('Pension')],['Other',categoryLabel('Other')]]
+  :[['Food',categoryLabel('Food')],['Utilities',categoryLabel('Utilities')],['Water',categoryLabel('Water')],['Personal',categoryLabel('Personal')],['Other',categoryLabel('Other')]];
+ data.customCategories.filter(c=>c.type===type).forEach(c=>options.push(['custom:'+c.id,c.name]));
+ $('recordCategory').innerHTML=options.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
+}
+
 /* Money records */
 function openRecord(){
  openModal(`
  <h3>${msg('収入・支出を記録','Add income / expense')}</h3>
  <form onsubmit="addRecord(event)">
-  <div class="field"><label>${msg('種類','Type')}</label><select name="type"><option value="expense">${msg('支出','Expense')}</option><option value="income">${msg('収入','Income')}</option></select></div>
+  <div class="field"><label>${msg('種類','Type')}</label>
+   <select name="type" id="recordType" onchange="updateCategoryOptions()">
+    <option value="expense">${msg('支出','Expense')}</option>
+    <option value="income">${msg('収入','Income')}</option>
+   </select>
+  </div>
   <div class="field"><label>${msg('金額','Amount')}</label><input name="amount" type="number" min="1" inputmode="decimal" required placeholder="例：1200"></div>
-  <div class="field"><label>${msg('カテゴリー','Category')}</label><select name="category">
-   <option value="Food">${categoryLabel('Food')}</option><option value="Utilities">${categoryLabel('Utilities')}</option>
-   <option value="Water">${categoryLabel('Water')}</option><option value="Personal">${categoryLabel('Personal')}</option>
-   <option value="Other">${categoryLabel('Other')}</option><option value="Salary">${categoryLabel('Salary')}</option>
-  </select></div>
+  <div class="field"><label>${msg('カテゴリー','Category')}</label><select name="category" id="recordCategory"></select></div>
   <div class="field"><label>${msg('日付','Date')}</label><input name="date" type="date" value="${selected}" required></div>
   <div class="field"><label>${msg('メモ','Note')}</label><input name="note" type="text" placeholder="${msg('任意','Optional')}"></div>
   <button class="primary full" type="submit">${msg('保存','Save')}</button>
  </form>`);
+ updateCategoryOptions();
 }
 function addRecord(e){
  e.preventDefault();let f=new FormData(e.target);
@@ -441,6 +493,118 @@ function saveActual(e,id){
  closeModal();save();
 }
 
+/* Japanese national holidays */
+function nthWeekday(year,month,weekday,n){
+ let d=new Date(year,month-1,1);
+ let offset=(weekday-d.getDay()+7)%7;
+ return new Date(year,month-1,1+offset+(n-1)*7);
+}
+function vernalEquinox(year){
+ return Math.floor(20.8431+0.242194*(year-1980)-Math.floor((year-1980)/4));
+}
+function autumnEquinox(year){
+ return Math.floor(23.2488+0.242194*(year-1980)-Math.floor((year-1980)/4));
+}
+function dateKeyUTC(d){
+ return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+}
+function holidayDates(year){
+ let h=new Set();
+ const add=(m,d)=>h.add(`${year}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+ add(1,1);add(2,11);add(2,23);add(4,29);add(5,3);add(5,4);add(5,5);add(8,11);add(11,3);add(11,23);
+ add(3,vernalEquinox(year));add(9,autumnEquinox(year));
+ [nthWeekday(year,1,1,2),nthWeekday(year,7,1,3),nthWeekday(year,9,1,3),nthWeekday(year,10,1,2)]
+  .forEach(d=>h.add(dateKeyUTC(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())))));
+
+ if(year===2019){add(5,1);add(10,22)}
+ if(year===2020){h.delete(`${year}-07-20`);h.delete(`${year}-10-12`);h.delete(`${year}-08-11`);add(7,23);add(7,24);add(8,10)}
+ if(year===2021){h.delete(`${year}-07-19`);h.delete(`${year}-08-11`);h.delete(`${year}-10-11`);add(7,22);add(7,23);add(8,8);}
+
+ // 国民の休日
+ let original=[...h].sort();
+ for(let i=0;i<original.length-1;i++){
+  let a=new Date(original[i]+'T00:00:00Z');
+  let b=new Date(original[i+1]+'T00:00:00Z');
+  let between=new Date(a);between.setUTCDate(a.getUTCDate()+2);
+  if(b.getTime()-a.getTime()===2*86400000&&!h.has(dateKeyUTC(between))){
+   h.add(dateKeyUTC(new Date(a.getTime()+86400000)));
+  }
+ }
+ // 振替休日
+ original=[...h].sort();
+ original.forEach(k=>{
+  let d=new Date(k+'T00:00:00Z');
+  if(d.getUTCDay()===0){
+   let next=new Date(d);
+   do{
+    next.setUTCDate(next.getUTCDate()+1);
+   }while(h.has(dateKeyUTC(next)));
+   h.add(dateKeyUTC(next));
+  }
+ });
+ return h;
+}
+function isBusinessDay(d,holidays){
+ let key=iso(d);
+ return d.getDay()!==0&&d.getDay()!==6&&!holidays.has(key);
+}
+function pensionDate(year,month){
+ let d=new Date(year,month-1,15);
+ let holidays=holidayDates(year);
+ while(!isBusinessDay(d,holidays))d.setDate(d.getDate()-1);
+ return iso(d);
+}
+function getPensionDays(year){
+ return [2,4,6,8,10,12].map(month=>({
+  date:pensionDate(year,month),
+  month,
+  name:msg('年金デー','Pension day')
+ }));
+}
+function pensionData(date){
+ if(!data.pensions[date])data.pensions[date]={actual:null};
+ return data.pensions[date];
+}
+function openPensionActual(date){
+ let p=pensionData(date);
+ openModal(`<h3>${msg('年金の受取額を記録','Record pension payment')}</h3>
+ <p class="note">${esc(date)} · ${msg('年金デー','Pension day')}</p>
+ <form onsubmit="savePensionActual(event,'${date}')">
+ <div class="field"><label>${msg('実際に受け取った金額','Actual amount received')}</label>
+ <input name="amount" type="number" min="0" inputmode="decimal" value="${p.actual??''}" required placeholder="${msg('受取金額を入力','Enter amount received')}"></div>
+ <button class="primary full" type="submit">${msg('保存','Save')}</button>
+ </form>`);
+}
+function savePensionActual(e,date){
+ e.preventDefault();
+ let f=new FormData(e.target),amount=+f.get('amount');
+ let p=pensionData(date);p.actual=amount;
+ let existing=data.records.find(r=>r.pensionDate===date);
+ if(existing){
+  existing.amount=amount;
+ }else{
+  data.records.push({
+   id:Date.now(),pensionDate:date,type:'income',
+   amount,category:'Pension',date,note:msg('年金受取','Pension payment')
+  });
+ }
+ closeModal();save();
+}
+function renderPensionList(){
+ let years=[today.getFullYear(),today.getFullYear()+1];
+ let items=years.flatMap(y=>getPensionDays(y));
+ $('pensionList').innerHTML=items.map(p=>{
+  let saved=data.pensions[p.date],actual=saved?saved.actual:null;
+  return `<div class="listitem">
+   <div class="row"><b>${esc(p.date)}</b><span class="custom-tag">${msg('偶数月','Even month')}</span></div>
+   <div class="row" style="margin-top:7px">
+    <span class="note">${actual===null?msg('受取額未入力','Amount not entered'):money(actual)}</span>
+    <button class="secondary" onclick="openPensionActual('${p.date}')">${actual===null?msg('受取額を入力','Enter amount'):msg('金額を変更','Edit amount')}</button>
+   </div>
+  </div>`;
+ }).join('');
+}
+
 /* Calendar */
 const colors=[['#FEE2E2','#991B1B'],['#FFEDD5','#9A3412'],['#FEF9C3','#854D0E'],['#DCFCE7','#166534'],['#DBEAFE','#1E40AF'],['#F3E8FF','#6B21A8']];
 function colorFor(x){let i=Number.isInteger(x.colorIndex)?x.colorIndex:Math.max(0,data.events.findIndex(e=>e.id===x.id));return colors[i%6]}
@@ -456,10 +620,12 @@ function renderCalendar(){
  for(let i=0;i<42;i++){
   let d=new Date(start);d.setDate(start.getDate()+i);let k=iso(d);
   let ev=data.events.filter(x=>x.date===k),pay=data.paydays.filter(x=>x.date===k);
+  let pension=getPensionDays(d.getFullYear()).some(x=>x.date===k);
   let labels='';
   ev.slice(0,2).forEach(x=>{let c=colorFor(x);labels+=`<span class="daylabel" style="background:${c[0]};color:${c[1]}">${esc(x.title)}</span>`});
   if(pay.length)labels+=`<span class="daylabel paylabel">${msg('給料日','Payday')}</span>`;
-  let count=ev.length+pay.length,shown=Math.min(ev.length,2)+(pay.length?1:0);
+  if(pension)labels+=`<span class="daylabel pensionlabel">${msg('年金','Pension')}</span>`;
+  let count=ev.length+pay.length+(pension?1:0),shown=Math.min(ev.length,2)+(pay.length?1:0)+(pension?1:0);
   if(count>shown)labels+=`<span class="morelabel">+${count-shown}</span>`;
   out+=`<button type="button" class="day ${d.getMonth()!==m?'other':''} ${k===selected?'selected':''} ${k===todayISO?'today':''}" onclick="selectDay('${k}')"><span class="daynum">${d.getDate()}</span><span class="daylabels">${labels}</span></button>`;
  }
@@ -495,6 +661,15 @@ function renderDayEvents(){
  $('selectedLabel').textContent=d.toLocaleDateString(lang==='ja'?'ja-JP':'en-US',{month:'long',day:'numeric',weekday:'short'})+' '+msg('の予定','events');
  let ev=data.events.filter(x=>x.date===selected),pay=data.paydays.filter(x=>x.date===selected),html='';
  pay.forEach(p=>html+=`<div class="event"><div class="event-actions"><b>💰 ${esc(p.name)}</b>${p.actual===null?`<button class="secondary" onclick="openActual(${p.id})">${msg('受取金額を入力','Enter amount')}</button>`:''}</div><div class="note">${p.actual===null?msg('受取金額の入力待ち','Amount pending'):money(p.actual)}</div></div>`);
+ let pension=getPensionDays(d.getFullYear()).find(x=>x.date===selected);
+ if(pension){
+  let p=data.pensions[selected],actual=p?p.actual:null;
+  html+=`<div class="event pension-card">
+   <div class="event-actions"><b>🏦 ${msg('年金デー','Pension day')}</b>
+   <button class="secondary" onclick="openPensionActual('${selected}')">${actual===null||actual===undefined?msg('受取額を入力','Enter amount'):msg('金額を変更','Edit amount')}</button></div>
+   <div class="note">${actual===null||actual===undefined?msg('受取額の入力待ち','Amount pending'):money(actual)}</div>
+  </div>`;
+ }
  ev.forEach(x=>{let c=colorFor(x);html+=`<div class="event"><div class="event-actions"><span class="event-title" style="background:${c[0]};color:${c[1]}">${x.allDay?'📌':'🗓️'} ${esc(x.title)}</span><button class="ghost event-delete" onclick="deleteEvent(${x.id})">${msg('削除','Delete')}</button></div><div class="note">${x.allDay?msg('時間帯の設定なし','No time set'):esc((x.start||'')+' – '+(x.end||''))}${x.note?' · '+esc(x.note):''}</div></div>`});
  $('dayEvents').innerHTML=html||`<div class="empty">${msg('まだ予定がありません','No events yet')}</div>`;
 }
@@ -530,6 +705,12 @@ function render(){
  }).join('');
 
  $('paydays').innerHTML=data.paydays.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<div class="listitem"><div class="row"><b>${esc(p.name)}</b><span class="note">${esc(p.date)}</span></div><div class="row"><span class="note">${p.actual===null?msg('受取額未入力','Amount not entered'):money(p.actual)}</span>${p.actual===null?`<button class="secondary" onclick="openActual(${p.id})">${msg('金額入力','Enter amount')}</button>`:''}</div></div>`).join('');
+
+ $('customCategoryList').innerHTML=data.customCategories.length
+  ?data.customCategories.map(c=>`<div class="tablerow"><span>${esc(c.name)}</span><span class="custom-tag">${c.type==='income'?msg('収入','Income'):msg('支出','Expense')}</span></div>`).join('')
+  :`<div class="empty">${msg('カスタム項目はまだありません','No custom categories yet')}</div>`;
+
+ renderPensionList();
 
  let st=data.steps[todayISO]||0;
  $('steps').textContent=st.toLocaleString()+' steps';
