@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fa">
+<title>MTH Station</title>
+
+<style>
+:root{
+  --bg:#f5f6fa;--panel:#fff;--text:#172033;
+  --muted:#778197;--line:#e8ebf2;--accent:#5267df;
+  --soft:#eef0ff;--green:#16865d;--red:#d65b68;
+}
+[data-theme="dark"]{
+  --bg:#111522;--panel:#1b2232;--text:#f1f3fa;
+  --muted:#a2abc0;--line:#30394d;--accent:#8c9aff;
+  --soft:#293151;--green:#53c69a;--red:#ff8792;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:90px;
+}
+header{
+  position:sticky;top:0;z-index:5;
+  background:var(--bg);padding:15px 18px;
+  border-bottom:1px solid var(--line);
+}
+.brand{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:850}
+.logo span{color:var(--accent)}
+.tag{font-size:10px;color:var(--muted);letter-spacing:2px}
+main{max-width:760px;margin:auto;padding:18px 16px}
+.page{display:none}
+.page.active{display:block}
+.eyebrow{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1.3px}
+.heading{font-size:25px;font-weight:800;margin:5px 0 16px}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:19px;padding:16px;margin-bottom:13px;
+}
+.hero{background:linear-gradient(135deg,#5368df,#7b82eb);color:white;border:0}
+.hero .eyebrow{color:#e0e4ff}
+.amount{font-size:34px;font-weight:800;margin:8px 0 15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#ffffff20;border-radius:12px;padding:11px}
+.stat small{display:block;font-size:11px}
+.stat b{font-size:17px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.muted,.note{color:var(--muted)}
+.note{font-size:12px;line-height:1.6}
+.section-title{font-weight:750;margin:17px 2px 10px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.primary,.secondary,.ghost{
+  border:0;border-radius:11px;padding:10px 13px;font-weight:700;
+}
+.primary{background:var(--accent);color:white}
+.secondary{background:var(--soft);color:var(--accent)}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.full{width:100%}
+.field{margin:13px 0}
+.field label{
+  display:block;color:var(--muted);font-size:12px;
+  font-weight:650;margin-bottom:6px;
+}
+.field input,.field select,.field textarea{
+  display:block;width:100%;min-height:46px;
+  border:1px solid var(--line);border-radius:11px;
+  background:var(--bg);color:var(--text);
+  padding:11px 12px;outline:none;
+}
+.field textarea{min-height:75px;resize:vertical}
+
+/* iPhone / iOS input support */
+input,textarea,select{
+  -webkit-appearance:none;
+  appearance:none;
+  -webkit-user-select:text!important;
+  user-select:text!important;
+  -webkit-touch-callout:default;
+  pointer-events:auto!important;
+  touch-action:manipulation;
+  caret-color:var(--accent);
+}
+input,textarea{
+  cursor:text;
+  position:relative;
+  z-index:1;
+}
+input:focus,textarea:focus,select:focus{
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+}
+input[type="checkbox"]{
+  -webkit-appearance:checkbox;
+  appearance:auto;
+  width:18px;height:18px;
+  vertical-align:middle;
+}
+.field label{touch-action:manipulation}
+.modal,.modal *{
+  -webkit-user-select:text;
+  user-select:text;
+}
+.listitem{padding:11px 0;border-bottom:1px solid var(--line)}
+.listitem:last-child{border:0}
+.income{color:var(--green)}
+.expense{color:var(--red)}
+nav{
+  position:fixed;z-index:10;bottom:0;left:0;right:0;
+  display:flex;justify-content:center;gap:4px;
+  background:var(--panel);border-top:1px solid var(--line);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+}
+nav button{
+  flex:1;max-width:150px;background:transparent;border:0;
+  color:var(--muted);font-size:10px;padding:6px 2px;border-radius:11px;
+}
+nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
+.ico{display:block;font-size:20px;margin-bottom:3px}
+
+/* Calendar */
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.monthbar strong{flex:1;text-align:center;font-size:17px}
+.monthbar button{border:0;background:var(--soft);color:var(--accent);border-radius:9px;height:35px;min-width:35px}
+.monthbar .todaybtn{padding:0 9px;font-size:12px;font-weight:750}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.weekday{text-align:center;color:var(--muted);font-size:11px;padding:7px 0}
+.day{
+  min-width:0;min-height:75px;border:1px solid var(--line);
+  border-radius:9px;background:var(--panel);color:var(--text);
+  padding:4px 2px;text-align:left;overflow:hidden;
+}
+.daynum{display:block;text-align:center;font-weight:650;margin-bottom:4px}
+.day.other{opacity:.32}
+.day.selected{border:2px solid var(--accent);background:var(--soft)}
+.day.today .daynum{color:var(--accent);font-weight:900}
+.daylabels{display:flex;flex-direction:column;gap:3px}
+.daylabel{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border-radius:4px;padding:2px 3px;font-size:9px;font-weight:650;
+}
+.paylabel{background:#dcfce7;color:#166534}
+.morelabel{font-size:9px;color:var(--muted);text-align:center}
+.event{padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:11px;margin:8px 0}
+.event-title{display:inline-block;border-radius:6px;padding:3px 7px;font-weight:750}
+.event-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.event-delete{font-size:12px;padding:5px 8px;color:var(--red)}
+.progress{height:8px;background:var(--line);border-radius:10px;overflow:hidden;margin:9px 0}
+.progress i{display:block;height:100%;background:var(--accent)}
+.bigsteps{font-size:38px;font-weight:850}
+.tablerow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.empty{text-align:center;padding:18px;color:var(--muted);font-size:13px}
+
+/* iPhone-friendly modal */
+.modalback{
+  position:fixed;inset:0;z-index:100;
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+  background:rgba(16,22,41,.22);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+.modalback.show{display:flex}
+.modal{
+  position:relative;z-index:101;
+  width:100%;max-width:560px;max-height:85vh;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--line);border-radius:21px;
+  padding:20px 17px;
+  box-shadow:0 18px 60px #10162930;
+  transform:translateZ(0);
+}
+.modal h3{margin:0 0 13px}
+.close{
+  float:right;border:0;border-radius:50%;
+  width:32px;height:32px;background:var(--bg);color:var(--muted);
+}
+.modal .field input,.modal .field select,.modal .field textarea{
+  position:relative;z-index:102;
+  pointer-events:auto!important;
+  -webkit-user-select:text!important;
+  user-select:text!important;
+}
+@media(min-width:650px){
+  body{padding-bottom:25px}
+  nav{position:sticky;bottom:0;margin:15px auto;width:min(760px,100%);border:1px solid var(--line);border-radius:15px}
+  .day{min-height:85px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">
+    <div>
+      <div class="logo">MTH <span>Station</span></div>
+      <div class="tag">MONEY · TIME · HEALTH</div>
+    </div>
+    <button class="ghost" onclick="showPage('settings')">⚙</button>
+  </div>
+</header>
+
+<main>
+<section id="money" class="page active">
+  <div class="eyebrow" data-ja="お金の管理" data-en="MONEY MANAGEMENT">お金の管理</div>
+  <div class="heading" data-ja="家計ダッシュボード" data-en="Money dashboard">家計ダッシュボード</div>
+  <div class="card hero">
+    <div class="eyebrow" data-ja="今月の収支" data-en="THIS MONTH'S BALANCE">今月の収支</div>
+    <div class="amount" id="balance">¥0</div>
+    <div class="stats">
+      <div class="stat"><small data-ja="収入" data-en="INCOME">収入</small><b id="income">¥0</b></div>
+      <div class="stat"><small data-ja="支出" data-en="EXPENSES">支出</small><b id="expenses">¥0</b></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="section-title" data-ja="予算の状況" data-en="Budget overview">予算の状況</div>
+    <button class="secondary" onclick="openBudget()" data-ja="予算を設定" data-en="Set budget">予算を設定</button>
+  </div>
+  <div class="card" id="budgets"></div>
+  <div class="row">
+    <div class="section-title" data-ja="最近の記録" data-en="Recent records">最近の記録</div>
+    <button class="secondary" onclick="openRecord()" data-ja="+ 記録" data-en="+ Add">+ 記録</button>
+  </div>
+  <div class="card" id="records"></div>
+  <div class="section-title" data-ja="給料日の登録" data-en="Paydays">給料日の登録</div>
+  <div class="card">
+    <p class="note" data-ja="給料日を登録するとカレンダーにも表示されます。実際に受け取った日に金額を記録してください。" data-en="Registered paydays also appear on your calendar. Record the actual amount when received.">給料日を登録するとカレンダーにも表示されます。実際に受け取った日に金額を記録してください。</p>
+    <button class="secondary" onclick="openPayday()" data-ja="＋ 給料日を登録" data-en="+ Add payday">＋ 給料日を登録</button>
+    <div id="paydays"></div>
+  </div>
+</section>
+
+<section id="time" class="page">
+  <div class="eyebrow">TIME</div>
+  <div class="heading" data-ja="カレンダー" data-en="Calendar">カレンダー</div>
+  <div class="card">
+    <div class="monthbar">
+      <button onclick="shiftMonth(-1)">‹</button>
+      <strong id="monthLabel"></strong>
+      <button onclick="shiftMonth(1)">›</button>
+      <button class="todaybtn" onclick="goToday()" data-ja="今日" data-en="Today">今日</button>
+    </div>
+    <div class="calendar" id="calendar"></div>
+  </div>
+  <div class="row">
+    <div class="section-title" id="selectedLabel">今日の予定</div>
+    <button class="primary" onclick="openEvent()" data-ja="+ 予定" data-en="+ Event">+ 予定</button>
+  </div>
+  <div class="card" id="dayEvents"></div>
+  <p class="note" data-ja="予定名には赤・オレンジ・黄色・緑・青・紫の順で淡い背景色が付きます。" data-en="Event titles use soft red, orange, yellow, green, blue, and purple backgrounds.">予定名には赤・オレンジ・黄色・緑・青・紫の順で淡い背景色が付きます。</p>
+</section>
+
+<section id="health" class="page">
+  <div class="eyebrow">HEALTH</div>
+  <div class="heading" data-ja="歩数と健康" data-en="Steps & health">歩数と健康</div>
+  <div class="card">
+    <div class="eyebrow" data-ja="今日の歩数" data-en="TODAY'S STEPS">今日の歩数</div>
+    <div class="bigsteps" id="steps">0 steps</div>
+    <div class="progress"><i id="stepbar" style="width:0%"></i></div>
+    <div class="row"><span class="muted" id="stepGoalText">目標 8,000歩</span><span class="muted" id="stepPct">0%</span></div>
+    <button class="secondary full" style="margin-top:14px" onclick="openSteps()" data-ja="歩数を記録・目標設定" data-en="Log steps / set goal">歩数を記録・目標設定</button>
+  </div>
+  <div class="card">
+    <b data-ja="歩数の記録" data-en="Step history">歩数の記録</b>
+    <div id="stepHistory"></div>
+  </div>
+  <div class="card">
+    <div class="row"><b data-ja="Appleヘルスケア連携" data-en="Apple Health connection">Appleヘルスケア連携</b><span class="muted" data-ja="今後対応" data-en="Planned">今後対応</span></div>
+    <p class="note" data-ja="このWeb版では歩数を手入力できます。Appleヘルスケアから自動取得するには、将来iPhoneアプリ化してHealthKitと連携する必要があります。" data-en="This web version supports manual step entry. Automatic Apple Health data requires an iPhone app using HealthKit.">このWeb版では歩数を手入力できます。Appleヘルスケアから自動取得するには、将来iPhoneアプリ化してHealthKitと連携する必要があります。</p>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <div class="eyebrow" data-ja="カスタマイズ" data-en="PREFERENCES">カスタマイズ</div>
+  <div class="heading" data-ja="設定" data-en="Settings">設定</div>
+  <div class="card">
+    <b data-ja="アカウント" data-en="Account">アカウント</b>
+    <button class="ghost full" style="margin-top:12px" onclick="alert(msg('Appleログインは認証設定後に利用できます。','Apple sign-in requires authentication setup.'))">Sign in with Apple</button>
+    <button class="ghost full" style="margin-top:8px" onclick="alert(msg('Googleログインは認証設定後に利用できます。','Google sign-in requires authentication setup.'))">Google</button>
+    <p class="note" data-ja="ログイン機能とクラウド同期は未接続です。" data-en="Login and cloud sync are not connected yet.">ログイン機能とクラウド同期は未接続です。</p>
+  </div>
+  <div class="card">
+    <b data-ja="表示設定" data-en="Display">表示設定</b>
+    <div class="tablerow"><span data-ja="言語" data-en="Language">言語</span><select id="language" onchange="setLang(this.value)"><option value="ja">日本語</option><option value="en">English</option></select></div>
+    <div class="tablerow"><span data-ja="テーマ" data-en="Theme">テーマ</span><select id="theme" onchange="setTheme(this.value)"><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
+  </div>
+  <div class="card">
+    <b data-ja="通知" data-en="Notifications">通知</b>
+    <p class="note" data-ja="予定通知機能は今後対応予定です。現在は通知送信に対応していません。" data-en="Event notifications are planned but not active yet.">予定通知機能は今後対応予定です。現在は通知送信に対応していません。</p>
+  </div>
+  <div class="card">
+    <b data-ja="データ" data-en="Data">データ</b>
+    <p class="note" data-ja="データはこのブラウザ内に保存されます。別の端末には同期されません。" data-en="Data is stored in this browser and is not synced across devices.">データはこのブラウザ内に保存されます。別の端末には同期されません。</p>
+    <button class="ghost" onclick="deleteAll()" data-ja="すべてのデータを削除" data-en="Delete all data">すべてのデータを削除</button>
+  </div>
+  <p class="note" data-ja="このアプリは家計・予定・歩数を記録・管理するもので、実際の送金や決済は行いません。" data-en="This app records finances, schedules, and steps. It does not transfer or pay money.">このアプリは家計・予定・歩数を記録・管理するもので、実際の送金や決済は行いません。</p>
+</section>
+</main>
+
+<nav>
+  <button class="active" data-page="money" onclick="showPage('money')"><span class="ico">◉</span><span data-ja="お金" data-en="Money">お金</span></button>
+  <button data-page="time" onclick="showPage('time')"><span class="ico">▦</span><span data-ja="カレンダー" data-en="Calendar">カレンダー</span></button>
+  <button data-page="health" onclick="showPage('health')"><span class="ico">♡</span><span data-ja="歩数" data-en="Health">歩数</span></button>
+  <button data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span><span data-ja="設定" data-en="Settings">設定</span></button>
+</nav>
+
+<div class="modalback" id="modal" onclick="closeIfBackdrop(event)">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true">
+    <button class="close" onclick="closeModal()">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();
+const todayISO=iso(today);
+
+let data;
+try{data=JSON.parse(localStorage.getItem('mthdata')||'null')}catch(e){data=null}
+if(!data)data={records:[],events:[],paydays:[],budgets:{Food:30000,Utilities:12000,Water:5000,Personal:10000},steps:{},goal:8000};
+data.records=data.records||[];
+data.events=data.events||[];
+data.paydays=data.paydays||[];
+data.budgets=data.budgets||{};
+data.steps=data.steps||{};
+data.goal=data.goal||8000;
+
+let lang=localStorage.getItem('mthlang')||'ja';
+let theme=localStorage.getItem('mththeme')||'light';
+let viewDate=new Date(today.getFullYear(),today.getMonth(),1);
+let selected=todayISO;
+
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function msg(a,b){return lang==='ja'?a:b}
+function money(n){return new Intl.NumberFormat(lang==='ja'?'ja-JP':'en-US',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(n||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){localStorage.setItem('mthdata',JSON.stringify(data));render()}
+function categoryLabel(c){
+ const ja={Food:'食費',Utilities:'光熱費',Water:'水道代',Personal:'自由費',Other:'その他',Salary:'給料'};
+ const en={Food:'Food',Utilities:'Utilities',Water:'Water',Personal:'Personal',Other:'Other',Salary:'Salary'};
+ return (lang==='ja'?ja:en)[c]||c;
+}
+function deleteAll(){
+ if(confirm(msg('保存されたデータをすべて削除してもよろしいですか？','Delete all saved data?'))){
+  localStorage.removeItem('mthdata');location.reload();
+ }
+}
+function showPage(p){
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+ if(p==='time')renderCalendar();
+}
+function setTheme(v){
+ theme=v;localStorage.setItem('mththeme',v);
+ document.documentElement.dataset.theme=v;
+}
+function setLang(v){
+ lang=v;localStorage.setItem('mthlang',v);
+ document.documentElement.lang=v;
+ document.querySelectorAll('[data-ja]').forEach(e=>e.textContent=e.dataset[v]);
+ render();
+}
+function openModal(html){
+ $('modalContent').innerHTML=html;
+ $('modal').classList.add('show');
+ $('modalBox').scrollTop=0;
+}
+function closeModal(){$('modal').classList.remove('show')}
+function closeIfBackdrop(e){if(e.target===$('modal'))closeModal()}
+
+/* Money records */
+function openRecord(){
+ openModal(`
+ <h3>${msg('収入・支出を記録','Add income / expense')}</h3>
+ <form onsubmit="addRecord(event)">
+  <div class="field"><label>${msg('種類','Type')}</label><select name="type"><option value="expense">${msg('支出','Expense')}</option><option value="income">${msg('収入','Income')}</option></select></div>
+  <div class="field"><label>${msg('金額','Amount')}</label><input name="amount" type="number" min="1" inputmode="decimal" required placeholder="例：1200"></div>
+  <div class="field"><label>${msg('カテゴリー','Category')}</label><select name="category">
+   <option value="Food">${categoryLabel('Food')}</option><option value="Utilities">${categoryLabel('Utilities')}</option>
+   <option value="Water">${categoryLabel('Water')}</option><option value="Personal">${categoryLabel('Personal')}</option>
+   <option value="Other">${categoryLabel('Other')}</option><option value="Salary">${categoryLabel('Salary')}</option>
+  </select></div>
+  <div class="field"><label>${msg('日付','Date')}</label><input name="date" type="date" value="${selected}" required></div>
+  <div class="field"><label>${msg('メモ','Note')}</label><input name="note" type="text" placeholder="${msg('任意','Optional')}"></div>
+  <button class="primary full" type="submit">${msg('保存','Save')}</button>
+ </form>`);
+}
+function addRecord(e){
+ e.preventDefault();let f=new FormData(e.target);
+ data.records.push({id:Date.now(),type:f.get('type'),amount:+f.get('amount'),category:f.get('category'),date:f.get('date'),note:f.get('note')});
+ closeModal();save();
+}
+function openBudget(){
+ openModal(`<h3>${msg('月間予算を設定','Set monthly budgets')}</h3>
+ <form onsubmit="saveBudget(event)">
+ ${['Food','Utilities','Water','Personal'].map(c=>`<div class="field"><label>${categoryLabel(c)}</label><input name="${c}" type="number" min="0" inputmode="decimal" value="${data.budgets[c]||0}"></div>`).join('')}
+ <button class="primary full" type="submit">${msg('保存','Save')}</button></form>`);
+}
+function saveBudget(e){
+ e.preventDefault();let f=new FormData(e.target);
+ ['Food','Utilities','Water','Personal'].forEach(c=>data.budgets[c]=+f.get(c));
+ closeModal();save();
+}
+
+/* Paydays */
+function openPayday(){
+ openModal(`<h3>${msg('給料日を登録','Register payday')}</h3>
+ <form onsubmit="addPayday(event)">
+ <div class="field"><label>${msg('給料日','Payday')}</label><input name="date" type="date" value="${selected}" required></div>
+ <div class="field"><label>${msg('名称','Name')}</label><input name="name" value="${msg('給料日','Payday')}"></div>
+ <div class="field"><label>${msg('予定金額（任意）','Expected amount (optional)')}</label><input name="amount" type="number" min="0" inputmode="decimal"></div>
+ <button class="primary full" type="submit">${msg('登録','Register')}</button></form>`);
+}
+function addPayday(e){
+ e.preventDefault();let f=new FormData(e.target);
+ data.paydays.push({id:Date.now(),date:f.get('date'),name:f.get('name'),amount:+f.get('amount')||0,actual:null});
+ closeModal();save();
+}
+function openActual(id){
+ let p=data.paydays.find(x=>x.id===id);if(!p)return;
+ openModal(`<h3>${msg('受取金額を記録','Record amount received')}</h3>
+ <form onsubmit="saveActual(event,${id})">
+ <div class="field"><label>${msg('実際に受け取った金額','Actual amount received')}</label><input name="amount" type="number" min="0" inputmode="decimal" value="${p.actual??p.amount}" required></div>
+ <button class="primary full" type="submit">${msg('保存','Save')}</button></form>`);
+}
+function saveActual(e,id){
+ e.preventDefault();let p=data.paydays.find(x=>x.id===id);if(!p)return;
+ let f=new FormData(e.target);p.actual=+f.get('amount');
+ if(!data.records.some(r=>r.paydayId===id)){
+  data.records.push({id:Date.now(),paydayId:id,type:'income',amount:p.actual,category:'Salary',date:p.date,note:p.name});
+ }else{
+  let r=data.records.find(r=>r.paydayId===id);r.amount=p.actual;
+ }
+ closeModal();save();
+}
+
+/* Calendar */
+const colors=[['#FEE2E2','#991B1B'],['#FFEDD5','#9A3412'],['#FEF9C3','#854D0E'],['#DCFCE7','#166534'],['#DBEAFE','#1E40AF'],['#F3E8FF','#6B21A8']];
+function colorFor(x){let i=Number.isInteger(x.colorIndex)?x.colorIndex:Math.max(0,data.events.findIndex(e=>e.id===x.id));return colors[i%6]}
+function shiftMonth(n){viewDate.setMonth(viewDate.getMonth()+n);renderCalendar()}
+function goToday(){viewDate=new Date(today.getFullYear(),today.getMonth(),1);selected=todayISO;renderCalendar()}
+function selectDay(k){selected=k;renderCalendar();openEvent()}
+function renderCalendar(){
+ let y=viewDate.getFullYear(),m=viewDate.getMonth(),first=new Date(y,m,1);
+ $('monthLabel').textContent=first.toLocaleDateString(lang==='ja'?'ja-JP':'en-US',{year:'numeric',month:'long'});
+ let start=new Date(y,m,1-first.getDay());
+ let weekdays=lang==='ja'?['日','月','火','水','木','金','土']:['S','M','T','W','T','F','S'];
+ let out=weekdays.map(x=>`<div class="weekday">${x}</div>`).join('');
+ for(let i=0;i<42;i++){
+  let d=new Date(start);d.setDate(start.getDate()+i);let k=iso(d);
+  let ev=data.events.filter(x=>x.date===k),pay=data.paydays.filter(x=>x.date===k);
+  let labels='';
+  ev.slice(0,2).forEach(x=>{let c=colorFor(x);labels+=`<span class="daylabel" style="background:${c[0]};color:${c[1]}">${esc(x.title)}</span>`});
+  if(pay.length)labels+=`<span class="daylabel paylabel">${msg('給料日','Payday')}</span>`;
+  let count=ev.length+pay.length,shown=Math.min(ev.length,2)+(pay.length?1:0);
+  if(count>shown)labels+=`<span class="morelabel">+${count-shown}</span>`;
+  out+=`<button type="button" class="day ${d.getMonth()!==m?'other':''} ${k===selected?'selected':''} ${k===todayISO?'today':''}" onclick="selectDay('${k}')"><span class="daynum">${d.getDate()}</span><span class="daylabels">${labels}</span></button>`;
+ }
+ $('calendar').innerHTML=out;renderDayEvents();
+}
+function openEvent(){
+ openModal(`<h3>${msg('予定を追加','Add event')}</h3>
+ <form onsubmit="addEvent(event)">
+ <div class="field"><label>${msg('予定名','Title')}</label><input name="title" type="text" required placeholder="${msg('例：友達と出かける','e.g. Meet a friend')}"></div>
+ <div class="field"><label>${msg('日付','Date')}</label><input name="date" type="date" value="${selected}" required></div>
+ <div class="field"><label><input type="checkbox" name="allDay" checked onchange="toggleTimes(this)"> ${msg('時間帯を設定しない（誕生日、記念日等）','No time (birthdays, anniversaries, etc.)')}</label></div>
+ <div class="grid2" id="times" style="display:none">
+  <div class="field"><label>${msg('開始','Start')}</label><input name="start" type="time" value="09:00"></div>
+  <div class="field"><label>${msg('終了','End')}</label><input name="end" type="time" value="10:00"></div>
+ </div>
+ <div class="field"><label>${msg('メモ','Note')}</label><input name="note" type="text"></div>
+ <button class="primary full" type="submit">${msg('保存','Save')}</button></form>`);
+}
+function toggleTimes(el){$('times').style.display=el.checked?'none':'grid'}
+function addEvent(e){
+ e.preventDefault();let f=new FormData(e.target);
+ data.events.push({id:Date.now(),title:f.get('title'),date:f.get('date'),allDay:e.target.elements.allDay.checked,start:f.get('start'),end:f.get('end'),note:f.get('note'),colorIndex:data.events.length%6});
+ selected=f.get('date');let d=new Date(selected+'T00:00:00');viewDate=new Date(d.getFullYear(),d.getMonth(),1);
+ closeModal();save();renderCalendar();
+}
+function deleteEvent(id){
+ let x=data.events.find(e=>e.id===id);if(!x)return;
+ if(!confirm(msg(`「${x.title}」を削除してもよろしいですか？`,`Delete "${x.title}"?`)))return;
+ data.events=data.events.filter(e=>e.id!==id);save();renderCalendar();
+}
+function renderDayEvents(){
+ let d=new Date(selected+'T00:00:00');
+ $('selectedLabel').textContent=d.toLocaleDateString(lang==='ja'?'ja-JP':'en-US',{month:'long',day:'numeric',weekday:'short'})+' '+msg('の予定','events');
+ let ev=data.events.filter(x=>x.date===selected),pay=data.paydays.filter(x=>x.date===selected),html='';
+ pay.forEach(p=>html+=`<div class="event"><div class="event-actions"><b>💰 ${esc(p.name)}</b>${p.actual===null?`<button class="secondary" onclick="openActual(${p.id})">${msg('受取金額を入力','Enter amount')}</button>`:''}</div><div class="note">${p.actual===null?msg('受取金額の入力待ち','Amount pending'):money(p.actual)}</div></div>`);
+ ev.forEach(x=>{let c=colorFor(x);html+=`<div class="event"><div class="event-actions"><span class="event-title" style="background:${c[0]};color:${c[1]}">${x.allDay?'📌':'🗓️'} ${esc(x.title)}</span><button class="ghost event-delete" onclick="deleteEvent(${x.id})">${msg('削除','Delete')}</button></div><div class="note">${x.allDay?msg('時間帯の設定なし','No time set'):esc((x.start||'')+' – '+(x.end||''))}${x.note?' · '+esc(x.note):''}</div></div>`});
+ $('dayEvents').innerHTML=html||`<div class="empty">${msg('まだ予定がありません','No events yet')}</div>`;
+}
+
+/* Health */
+function openSteps(){
+ openModal(`<h3>${msg('歩数を記録','Log steps')}</h3>
+ <form onsubmit="saveSteps(event)">
+ <div class="field"><label>${msg('日付','Date')}</label><input name="date" type="date" value="${todayISO}"></div>
+ <div class="field"><label>${msg('歩数','Steps')}</label><input name="steps" type="number" min="0" inputmode="numeric" value="${data.steps[todayISO]||0}" required></div>
+ <div class="field"><label>${msg('1日の目標','Daily goal')}</label><input name="goal" type="number" min="1" inputmode="numeric" value="${data.goal}"></div>
+ <button class="primary full" type="submit">${msg('保存','Save')}</button></form>`);
+}
+function saveSteps(e){
+ e.preventDefault();let f=new FormData(e.target);
+ data.steps[f.get('date')]=+f.get('steps');data.goal=+f.get('goal');
+ closeModal();save();
+}
+
+/* Main display */
+function render(){
+ let ym=todayISO.slice(0,7),rs=data.records.filter(r=>r.date.startsWith(ym));
+ let inc=rs.filter(r=>r.type==='income').reduce((a,r)=>a+r.amount,0);
+ let exp=rs.filter(r=>r.type==='expense').reduce((a,r)=>a+r.amount,0);
+ $('income').textContent=money(inc);$('expenses').textContent=money(exp);$('balance').textContent=money(inc-exp);
+
+ $('records').innerHTML=rs.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(r=>`<div class="listitem"><div class="row"><b>${esc(r.note||categoryLabel(r.category))}</b><b class="${r.type}">${r.type==='income'?'+':'−'}${money(r.amount)}</b></div><div class="note">${esc(r.date)} · ${esc(categoryLabel(r.category))}</div></div>`).join('')||`<div class="empty">${msg('まだ記録がありません','No records yet')}</div>`;
+
+ $('budgets').innerHTML=Object.entries(data.budgets).map(([c,b])=>{
+  let used=rs.filter(r=>r.type==='expense'&&r.category===c).reduce((a,r)=>a+r.amount,0);
+  let pct=b?Math.min(100,used/b*100):0;
+  return `<div style="margin:10px 0"><div class="row"><b>${esc(categoryLabel(c))}</b><span class="note">${money(used)} / ${money(b)}</span></div><div class="progress"><i style="width:${pct}%;background:${used>b?'var(--red)':'var(--accent)'}"></i></div><div class="note">${used>b?msg('予算超過','Over budget')+' '+money(used-b):msg('残り','Remaining')+' '+money(b-used)}</div></div>`;
+ }).join('');
+
+ $('paydays').innerHTML=data.paydays.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<div class="listitem"><div class="row"><b>${esc(p.name)}</b><span class="note">${esc(p.date)}</span></div><div class="row"><span class="note">${p.actual===null?msg('受取額未入力','Amount not entered'):money(p.actual)}</span>${p.actual===null?`<button class="secondary" onclick="openActual(${p.id})">${msg('金額入力','Enter amount')}</button>`:''}</div></div>`).join('');
+
+ let st=data.steps[todayISO]||0;
+ $('steps').textContent=st.toLocaleString()+' steps';
+ $('stepbar').style.width=Math.min(100,st/data.goal*100)+'%';
+ $('stepPct').textContent=Math.round(st/data.goal*100)+'%';
+ $('stepGoalText').textContent=msg('目標 ','Goal ')+data.goal.toLocaleString()+msg('歩',' steps');
+ $('stepHistory').innerHTML=Object.entries(data.steps).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).map(([d,n])=>`<div class="tablerow"><span>${esc(d)}</span><b>${n.toLocaleString()} steps</b></div>`).join('')||`<div class="empty">${msg('記録はまだありません','No step history yet')}</div>`;
+ if($('time').classList.contains('active'))renderCalendar();
+}
+
+/* Initial setup */
+document.documentElement.dataset.theme=theme;
+$('theme').value=theme;
+$('language').value=lang;
+setLang(lang);
+setTheme(theme);
+render();
+</script>
+</body>
+</html>
