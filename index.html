@@ -268,50 +268,7 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
     <p class="note" data-ja="このWeb版では歩数を手入力できます。Appleヘルスケアから自動取得するには、将来iPhoneアプリ化してHealthKitと連携する必要があります。" data-en="This web version supports manual step entry. Automatic Apple Health data requires an iPhone app using HealthKit.">このWeb版では歩数を手入力できます。Appleヘルスケアから自動取得するには、将来iPhoneアプリ化してHealthKitと連携する必要があります。</p>
   </div>
 </section>
-<section id="subscriptions" class="page">
-  <div class="eyebrow">SUBSCRIPTIONS</div>
-  <div class="heading" data-ja="サブスクリプション管理"
-       data-en="Subscription management">サブスクリプション管理</div>
 
-  <div class="card hero">
-    <div class="eyebrow" data-ja="登録中のサブスク"
-         data-en="ACTIVE SUBSCRIPTIONS">登録中のサブスク</div>
-    <div class="amount" id="subscriptionCount">0</div>
-    <div class="stats">
-      <div class="stat">
-        <small data-ja="月額換算" data-en="MONTHLY EQUIVALENT">月額換算</small>
-        <b id="subscriptionMonthly">—</b>
-      </div>
-      <div class="stat">
-        <small data-ja="年額換算" data-en="YEARLY ESTIMATE">年額換算</small>
-        <b id="subscriptionYearly">—</b>
-      </div>
-    </div>
-    <p class="note" style="color:#e0e4ff;margin-bottom:0"
-       data-ja="通貨ごとに合計を表示します。異なる通貨同士の換算は行いません。"
-       data-en="Totals are grouped by currency. Different currencies are not converted.">
-      通貨ごとに合計を表示します。異なる通貨同士の換算は行いません。
-    </p>
-  </div>
-
-  <div class="row">
-    <div class="section-title" data-ja="登録済みのサブスク"
-         data-en="Your subscriptions">登録済みのサブスク</div>
-    <button class="primary" onclick="openSubscription()"
-            data-ja="＋ 追加" data-en="+ Add">＋ 追加</button>
-  </div>
-
-  <div class="card" id="subscriptionList"></div>
-
-  <div class="card">
-    <b data-ja="支払い予定について" data-en="About payment dates">支払い予定について</b>
-    <p class="note"
-       data-ja="次回支払日はTIMEのカレンダーにも表示されます。「支払済みにする」を押すと、次回支払日が登録した周期に合わせて更新されます。"
-       data-en="The next payment date also appears in TIME. Select Mark as paid to advance the next payment date according to its billing cycle.">
-      次回支払日はTIMEのカレンダーにも表示されます。「支払済みにする」を押すと、次回支払日が登録した周期に合わせて更新されます。
-    </p>
-  </div>
-</section>
 <section id="settings" class="page">
   <div class="eyebrow" data-ja="カスタマイズ" data-en="PREFERENCES">カスタマイズ</div>
   <div class="heading" data-ja="設定" data-en="Settings">設定</div>
@@ -353,10 +310,6 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   <button class="active" data-page="money" onclick="showPage('money')"><span class="ico">◉</span><span data-ja="お金" data-en="Money">お金</span></button>
   <button data-page="time" onclick="showPage('time')"><span class="ico">▦</span><span data-ja="カレンダー" data-en="Calendar">カレンダー</span></button>
   <button data-page="health" onclick="showPage('health')"><span class="ico">♡</span><span data-ja="歩数" data-en="Health">歩数</span></button>
-  <button data-page="subscriptions" onclick="showPage('subscriptions')">
-  <span class="ico">↻</span>
-  <span data-ja="サブスク" data-en="Subs">サブスク</span>
-</button>
   <button data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span><span data-ja="設定" data-en="Settings">設定</span></button>
 </nav>
 
@@ -383,7 +336,6 @@ data.steps=data.steps||{};
 data.goal=data.goal||8000;
 data.customCategories=data.customCategories||[];
 data.pensions=data.pensions||{};
-data.subscriptions=data.subscriptions||[];
 if(data.showPension===undefined)data.showPension=true;
 let lang=localStorage.getItem('mthlang')||'ja';
 let theme=localStorage.getItem('mththeme')||'light';
@@ -671,227 +623,6 @@ if(!data.showPension){
  }).join('');
 }
 
-/* Subscriptions */
-
-function subscriptionMoney(amount,currency){
-  return new Intl.NumberFormat(
-    lang==='ja'?'ja-JP':'en-US',
-    {style:'currency',currency:currency}
-  ).format(amount||0);
-}
-
-function openSubscription(id=null){
-  const s=id===null?null:data.subscriptions.find(x=>x.id===id);
-  if(id!==null&&!s)return;
-
-  openModal(`
-    <h3>${s?msg('サブスクを編集','Edit subscription'):msg('サブスクを追加','Add subscription')}</h3>
-    <form onsubmit="saveSubscription(event,${id===null?'null':id})">
-      <div class="field">
-        <label>${msg('サービス名','Service name')}</label>
-        <input name="name" required maxlength="50"
-          value="${esc(s?.name||'')}"
-          placeholder="例：Apple Music">
-      </div>
-
-      <div class="field">
-        <label>${msg('料金','Price')}</label>
-        <input name="price" type="number" min="0" step="0.01"
-          inputmode="decimal" required value="${s?.price??''}">
-      </div>
-
-      <div class="field">
-        <label>${msg('通貨','Currency')}</label>
-        <select name="currency">
-          ${['JPY','USD','EUR','GBP','AUD','CAD','CNY','KRW'].map(c=>
-            `<option value="${c}" ${(s?.currency||'JPY')===c?'selected':''}>${c}</option>`
-          ).join('')}
-        </select>
-      </div>
-
-      <div class="field">
-        <label>${msg('支払い周期','Billing cycle')}</label>
-        <select name="cycle">
-          <option value="monthly" ${s?.cycle==='monthly'?'selected':''}>${msg('毎月','Monthly')}</option>
-          <option value="yearly" ${s?.cycle==='yearly'?'selected':''}>${msg('毎年','Yearly')}</option>
-          <option value="weekly" ${s?.cycle==='weekly'?'selected':''}>${msg('毎週','Weekly')}</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>${msg('次回支払日','Next payment date')}</label>
-        <input name="nextDate" type="date" required
-          value="${s?.nextDate||todayISO}">
-      </div>
-
-      <div class="field">
-        <label>${msg('メモ（任意）','Note (optional)')}</label>
-        <input name="note" value="${esc(s?.note||'')}">
-      </div>
-
-      <button class="primary full" type="submit">
-        ${msg('保存','Save')}
-      </button>
-    </form>
-  `);
-}
-
-function saveSubscription(e,id){
-  e.preventDefault();
-
-  const f=new FormData(e.target);
-  const nextDate=f.get('nextDate');
-
-  const item={
-    id:id===null?Date.now():id,
-    name:String(f.get('name')).trim(),
-    price:Number(f.get('price')),
-    currency:f.get('currency'),
-    cycle:f.get('cycle'),
-    nextDate,
-    anchorDay:Number(nextDate.slice(8,10)),
-    note:String(f.get('note')||'')
-  };
-
-  if(!item.name||!Number.isFinite(item.price)||item.price<0)return;
-
-  if(id===null){
-    data.subscriptions.push(item);
-  }else{
-    const index=data.subscriptions.findIndex(x=>x.id===id);
-    if(index===-1)return;
-    data.subscriptions[index]=item;
-  }
-  closeModal();
-  save();
-}
-  closeModal();
-  save();
-}
-
-function deleteSubscription(id){
-  const s=data.subscriptions.find(x=>x.id===id);
-  if(!s)return;
-
-  if(!confirm(msg(
-    `「${s.name}」を削除してもよろしいですか？`,
-    `Delete "${s.name}"?`
-  )))return;
-
-  data.subscriptions=data.subscriptions.filter(x=>x.id!==id);
-  save();
-}
-
-function nextSubscriptionDate(s){
-  const d=new Date(s.nextDate+'T12:00:00');
-
-  if(s.cycle==='weekly'){
-    d.setDate(d.getDate()+7);
-  }else if(s.cycle==='yearly'){
-    const month=d.getMonth();
-    const year=d.getFullYear()+1;
-    const day=Math.min(
-      s.anchorDay||d.getDate(),
-      new Date(year,month+1,0).getDate()
-    );
-    d.setFullYear(year,month,day);
-  }else{
-    const year=d.getFullYear();
-    const month=d.getMonth()+1;
-    const day=Math.min(
-      s.anchorDay||d.getDate(),
-      new Date(year,month+1,0).getDate()
-    );
-    d.setFullYear(year,month,day);
-  }
-
-  return iso(d);
-}
-
-function markSubscriptionPaid(id){
-  const s=data.subscriptions.find(x=>x.id===id);
-  if(!s)return;
-
-  if(!confirm(msg(
-    `「${s.name}」を支払済みにして、次回支払日を更新しますか？`,
-    `Mark "${s.name}" as paid and advance its next payment date?`
-  )))return;
-
-  s.nextDate=nextSubscriptionDate(s);
-  save();
-}
-
-function renderSubscriptions(){
-  const list=$('subscriptionList');
-  if(!list)return;
-
-  const items=data.subscriptions.slice().sort(
-    (a,b)=>a.nextDate.localeCompare(b.nextDate)
-  );
-
-  $('subscriptionCount').textContent=items.length;
-
-  const monthly={};
-  const yearly={};
-
-  items.forEach(s=>{
-    const factor=s.cycle==='weekly'?52/12:
-      s.cycle==='yearly'?1/12:1;
-
-    monthly[s.currency]=(monthly[s.currency]||0)+s.price*factor;
-    yearly[s.currency]=(yearly[s.currency]||0)+s.price*factor*12;
-  });
-
-  const formatTotals=obj=>{
-    const entries=Object.entries(obj);
-    return entries.length
-      ?entries.map(([c,n])=>subscriptionMoney(n,c)).join(' / ')
-      :'—';
-  };
-
-  $('subscriptionMonthly').textContent=formatTotals(monthly);
-  $('subscriptionYearly').textContent=formatTotals(yearly);
-
-  if(!items.length){
-    list.innerHTML=`<div class="empty">${
-      msg('サブスクはまだ登録されていません。','No subscriptions registered yet.')
-    }</div>`;
-    return;
-  }
-
-  list.innerHTML=items.map(s=>`
-    <div class="listitem">
-      <div class="row">
-        <b>${esc(s.name)}</b>
-        <b>${subscriptionMoney(s.price,s.currency)}</b>
-      </div>
-
-      <div class="note">
-        ${s.cycle==='monthly'?msg('毎月','Monthly'):
-          s.cycle==='yearly'?msg('毎年','Yearly'):msg('毎週','Weekly')}
-        · ${msg('次回支払日','Next payment')}: ${esc(s.nextDate)}
-      </div>
-
-      ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
-
-      <div class="row" style="margin-top:10px;flex-wrap:wrap">
-        <button class="secondary"
-          onclick="markSubscriptionPaid(${s.id})">
-          ${msg('支払済みにする','Mark as paid')}
-        </button>
-        <button class="ghost"
-          onclick="openSubscription(${s.id})">
-          ${msg('編集','Edit')}
-        </button>
-        <button class="ghost event-delete"
-          onclick="deleteSubscription(${s.id})">
-          ${msg('削除','Delete')}
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
-
 /* Calendar */
 const colors=[['#FEE2E2','#991B1B'],['#FFEDD5','#9A3412'],['#FEF9C3','#854D0E'],['#DCFCE7','#166534'],['#DBEAFE','#1E40AF'],['#F3E8FF','#6B21A8']];
 function colorFor(x){let i=Number.isInteger(x.colorIndex)?x.colorIndex:Math.max(0,data.events.findIndex(e=>e.id===x.id));return colors[i%6]}
@@ -977,8 +708,7 @@ function saveSteps(e){
 }
 
 /* Main display */
-  renderSubscriptions();
-  function render(){
+function render(){
  let ym=todayISO.slice(0,7),rs=data.records.filter(r=>r.date.startsWith(ym));
  let inc=rs.filter(r=>r.type==='income').reduce((a,r)=>a+r.amount,0);
  let exp=rs.filter(r=>r.type==='expense').reduce((a,r)=>a+r.amount,0);
@@ -1020,3 +750,4 @@ render();
 </script>
 </body>
 </html>
+回答が完了しました
