@@ -720,7 +720,6 @@ function pensionDate(year,month){
  while(!isBusinessDay(d,holidays))d.setDate(d.getDate()-1);
  return iso(d);
 }
-  }
 function getPensionDays(year){
  return [2,4,6,8,10,12].map(month=>({
   date:pensionDate(year,month),
