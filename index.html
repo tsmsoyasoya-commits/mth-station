@@ -479,6 +479,7 @@ function openRecord(){
     <option value="income">${msg('収入','Income')}</option>
    </select>
   </div>
+    </div>
   <div class="field"><label>${msg('金額','Amount')}</label><input name="amount" type="number" min="1" inputmode="decimal" required placeholder="例：1200"></div>
   <div class="field"><label>${msg('カテゴリー','Category')}</label><select name="category" id="recordCategory"></select></div>
   <div class="field"><label>${msg('日付','Date')}</label><input name="date" type="date" value="${selected}" required></div>
@@ -560,7 +561,8 @@ function openSubscription(id=null){
    <div class="field"><label>${msg('次回支払日','Next payment date')}</label><input name="nextDate" type="date" required value="${s?esc(s.nextDate):todayISO}"></div>
    <div class="field"><label>${msg('メモ（任意）','Note (optional)')}</label><input name="note" maxlength="120" value="${s?esc(s.note||''):''}" placeholder="${msg('任意','Optional')}"></div>
    <button class="primary full" type="submit">${s?msg('変更を保存','Save changes'):msg('登録する','Add subscription')}</button>
-  ${s?`<button class="ghost full" style="margin-top:8px;color:var(--red)" type="button" onclick="deleteSubscription(${JSON.stringify(String(s.id))})">${msg('このサブスクを削除','Delete subscription')}</button>`:''}
+   ${s?`<button class="ghost full" style="margin-top:8px;color:var(--red)" type="button" onclick="deleteSubscription(${JSON.stringify(String(s.id))})">${msg('このサブスクを削除','Delete subscription')}</button>`:''}
+  </form>`);
 }
 function saveSubscription(e,id){
   e.preventDefault();
@@ -592,32 +594,14 @@ function saveSubscription(e,id){
   closeModal();
   save();
 }
-
 function deleteSubscription(id){
-  data.subscriptions=data.subscriptions||[];
-
-  const index=data.subscriptions.findIndex(
-    x=>String(x.id)===String(id)
-  );
-
-  if(index===-1){
-    alert(msg('削除するサブスクが見つかりません。','Subscription not found.'));
-    return;
-  }
-
-  const s=data.subscriptions[index];
-
-  if(!confirm(msg(
-    `「${s.name}」を削除してもよろしいですか？`,
-    `Delete "${s.name}"?`
-  )))return;
-
-  data.subscriptions.splice(index,1);
-
+  const s=data.subscriptions.find(x=>String(x.id)===String(id));
+  if(!s)return;
+  if(!confirm(msg(`「${s.name}」を削除してもよろしいですか？`,`Delete "${s.name}"?`)))return;
+  data.subscriptions=data.subscriptions.filter(x=>String(x.id)!==String(id));
   closeModal();
   save();
 }
-
 function addCycle(date,cycle,anchorDay){
   const d=new Date(date+'T00:00:00');
   if(cycle==='weekly'){d.setDate(d.getDate()+7);return iso(d);}
@@ -736,6 +720,7 @@ function pensionDate(year,month){
  while(!isBusinessDay(d,holidays))d.setDate(d.getDate()-1);
  return iso(d);
 }
+  }
 function getPensionDays(year){
  return [2,4,6,8,10,12].map(month=>({
   date:pensionDate(year,month),
