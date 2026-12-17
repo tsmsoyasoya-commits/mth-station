@@ -268,7 +268,50 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
     <p class="note" data-ja="このWeb版では歩数を手入力できます。Appleヘルスケアから自動取得するには、将来iPhoneアプリ化してHealthKitと連携する必要があります。" data-en="This web version supports manual step entry. Automatic Apple Health data requires an iPhone app using HealthKit.">このWeb版では歩数を手入力できます。Appleヘルスケアから自動取得するには、将来iPhoneアプリ化してHealthKitと連携する必要があります。</p>
   </div>
 </section>
+<section id="subscriptions" class="page">
+  <div class="eyebrow">SUBSCRIPTIONS</div>
+  <div class="heading" data-ja="サブスクリプション管理"
+       data-en="Subscription management">サブスクリプション管理</div>
 
+  <div class="card hero">
+    <div class="eyebrow" data-ja="登録中のサブスク"
+         data-en="ACTIVE SUBSCRIPTIONS">登録中のサブスク</div>
+    <div class="amount" id="subscriptionCount">0</div>
+    <div class="stats">
+      <div class="stat">
+        <small data-ja="月額換算" data-en="MONTHLY EQUIVALENT">月額換算</small>
+        <b id="subscriptionMonthly">—</b>
+      </div>
+      <div class="stat">
+        <small data-ja="年額換算" data-en="YEARLY ESTIMATE">年額換算</small>
+        <b id="subscriptionYearly">—</b>
+      </div>
+    </div>
+    <p class="note" style="color:#e0e4ff;margin-bottom:0"
+       data-ja="通貨ごとに合計を表示します。異なる通貨同士の換算は行いません。"
+       data-en="Totals are grouped by currency. Different currencies are not converted.">
+      通貨ごとに合計を表示します。異なる通貨同士の換算は行いません。
+    </p>
+  </div>
+
+  <div class="row">
+    <div class="section-title" data-ja="登録済みのサブスク"
+         data-en="Your subscriptions">登録済みのサブスク</div>
+    <button class="primary" onclick="openSubscription()"
+            data-ja="＋ 追加" data-en="+ Add">＋ 追加</button>
+  </div>
+
+  <div class="card" id="subscriptionList"></div>
+
+  <div class="card">
+    <b data-ja="支払い予定について" data-en="About payment dates">支払い予定について</b>
+    <p class="note"
+       data-ja="次回支払日はTIMEのカレンダーにも表示されます。「支払済みにする」を押すと、次回支払日が登録した周期に合わせて更新されます。"
+       data-en="The next payment date also appears in TIME. Select Mark as paid to advance the next payment date according to its billing cycle.">
+      次回支払日はTIMEのカレンダーにも表示されます。「支払済みにする」を押すと、次回支払日が登録した周期に合わせて更新されます。
+    </p>
+  </div>
+</section>
 <section id="settings" class="page">
   <div class="eyebrow" data-ja="カスタマイズ" data-en="PREFERENCES">カスタマイズ</div>
   <div class="heading" data-ja="設定" data-en="Settings">設定</div>
@@ -310,6 +353,10 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   <button class="active" data-page="money" onclick="showPage('money')"><span class="ico">◉</span><span data-ja="お金" data-en="Money">お金</span></button>
   <button data-page="time" onclick="showPage('time')"><span class="ico">▦</span><span data-ja="カレンダー" data-en="Calendar">カレンダー</span></button>
   <button data-page="health" onclick="showPage('health')"><span class="ico">♡</span><span data-ja="歩数" data-en="Health">歩数</span></button>
+  <button data-page="subscriptions" onclick="showPage('subscriptions')">
+  <span class="ico">↻</span>
+  <span data-ja="サブスク" data-en="Subs">サブスク</span>
+</button>
   <button data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span><span data-ja="設定" data-en="Settings">設定</span></button>
 </nav>
 
