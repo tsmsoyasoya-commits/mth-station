@@ -561,7 +561,7 @@ function openSubscription(id=null){
    <div class="field"><label>${msg('次回支払日','Next payment date')}</label><input name="nextDate" type="date" required value="${s?esc(s.nextDate):todayISO}"></div>
    <div class="field"><label>${msg('メモ（任意）','Note (optional)')}</label><input name="note" maxlength="120" value="${s?esc(s.note||''):''}" placeholder="${msg('任意','Optional')}"></div>
    <button class="primary full" type="submit">${s?msg('変更を保存','Save changes'):msg('登録する','Add subscription')}</button>
-   ${s?`<button class="ghost full" style="margin-top:8px;color:var(--red)" type="button" onclick="deleteSubscription(${JSON.stringify(String(s.id))})">${msg('このサブスクを削除','Delete subscription')}</button>`:''}
+   ${s?`<button class="ghost full" style="margin-top:8px;color:var(--red)" type="button" onclick="alert('削除ボタンは反応しています')">${msg('このサブスクを削除','Delete subscription')}</button>`:''}
   </form>`);
 }
 function saveSubscription(e,id){
