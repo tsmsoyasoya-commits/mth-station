@@ -594,14 +594,32 @@ function saveSubscription(e,id){
   closeModal();
   save();
 }
+
 function deleteSubscription(id){
-  const s=data.subscriptions.find(x=>String(x.id)===String(id));
-  if(!s)return;
-  if(!confirm(msg(`「${s.name}」を削除してもよろしいですか？`,`Delete "${s.name}"?`)))return;
-  data.subscriptions=data.subscriptions.filter(x=>String(x.id)!==String(id));
+  data.subscriptions=data.subscriptions||[];
+
+  const index=data.subscriptions.findIndex(
+    x=>String(x.id)===String(id)
+  );
+
+  if(index===-1){
+    alert(msg('削除するサブスクが見つかりません。','Subscription not found.'));
+    return;
+  }
+
+  const s=data.subscriptions[index];
+
+  if(!confirm(msg(
+    `「${s.name}」を削除してもよろしいですか？`,
+    `Delete "${s.name}"?`
+  )))return;
+
+  data.subscriptions.splice(index,1);
+
   closeModal();
   save();
 }
+
 function addCycle(date,cycle,anchorDay){
   const d=new Date(date+'T00:00:00');
   if(cycle==='weekly'){d.setDate(d.getDate()+7);return iso(d);}
