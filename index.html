@@ -873,7 +873,17 @@ function saveSteps(e){
  data.steps[f.get('date')]=+f.get('steps');data.goal=+f.get('goal');
  closeModal();save();
 }
+function deleteSteps(date){
+  if(!Object.prototype.hasOwnProperty.call(data.steps,date))return;
 
+  if(!confirm(msg(
+    `${date}の歩数記録を削除してもよろしいですか？`,
+    `Delete step record for ${date}?`
+  )))return;
+
+  delete data.steps[date];
+  save();
+}
 /* Main display */
 function render(){
  let ym=todayISO.slice(0,7),rs=data.records.filter(r=>r.date.startsWith(ym));
@@ -903,7 +913,18 @@ function render(){
  $('stepbar').style.width=Math.min(100,st/data.goal*100)+'%';
  $('stepPct').textContent=Math.round(st/data.goal*100)+'%';
  $('stepGoalText').textContent=msg('目標 ','Goal ')+data.goal.toLocaleString()+msg('歩',' steps');
- $('stepHistory').innerHTML=Object.entries(data.steps).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).map(([d,n])=>`<div class="tablerow"><span>${esc(d)}</span><b>${n.toLocaleString()} steps</b></div>`).join('')||`<div class="empty">${msg('記録はまだありません','No step history yet')}</div>`;
+$('stepHistory').innerHTML=Object.entries(data.steps)
+  .sort((a,b)=>b[0].localeCompare(a[0]))
+  .slice(0,7)
+  .map(([d,n])=>`
+    <div class="tablerow">
+      <span>${esc(d)}</span>
+      <b>${n.toLocaleString()} steps</b>
+      <button class="ghost event-delete" onclick="deleteSteps('${esc(d)}')">
+        ${msg('削除','Delete')}
+      </button>
+    </div>
+  `).join('')||`<div class="empty">${msg('記録はまだありません','No step history yet')}</div>`;
  if($('time').classList.contains('active'))renderCalendar();
 }
 
