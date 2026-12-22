@@ -178,7 +178,7 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   <div class="brand">
     <div>
       <div class="logo">MTH <span>Station</span></div>
-      <div class="tag">MONEY · TIME · HEALTH · SUBSCRIPTIONS</div>
+      <div class="tag">MONEY · TIME · HEALTH · SUBSCRIPTIONS · INSIGHTS</div>
     </div>
     <button class="ghost" onclick="showPage('settings')">⚙</button>
   </div>
@@ -201,7 +201,7 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
     <div class="section-title" data-ja="予算の状況" data-en="Budget overview">予算の状況</div>
     <button class="secondary" onclick="openBudget()" data-ja="予算を設定" data-en="Set budget">予算を設定</button>
   </div>
-  <div class="card" id="budgets"></div>
+  <div class="card" id="budgets"></div><div class="note" id="smartBudget" style="padding:0 4px 8px"></div>
 
   <div class="row">
     <div class="section-title" data-ja="最近の記録" data-en="Recent records">最近の記録</div>
@@ -295,6 +295,31 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   </div>
 </section>
 
+<section id="insights" class="page">
+  <div class="eyebrow">LIFE INSIGHTS</div>
+  <div class="heading" data-ja="生活データの分析" data-en="Life insights">生活データの分析</div>
+  <div class="card">
+    <div class="row"><b data-ja="家計の推移" data-en="Money trends">家計の推移</b><select id="insightPeriod" onchange="renderInsights()"><option value="week">7日間</option><option value="month" selected>6か月</option><option value="year">12か月</option></select></div>
+    <canvas id="moneyChart" height="190" style="width:100%;display:block;margin-top:12px"></canvas>
+    <div class="row note"><span>● <span data-ja="収入" data-en="Income">収入</span></span><span>● <span data-ja="支出" data-en="Expenses">支出</span></span></div>
+  </div>
+  <div class="card">
+    <b data-ja="歩数の推移" data-en="Step trends">歩数の推移</b>
+    <canvas id="stepsChart" height="180" style="width:100%;display:block;margin-top:12px"></canvas>
+    <p class="note" data-ja="歩数は現在、手入力した記録をもとに集計しています。" data-en="Step charts are based on manually entered records.">歩数は現在、手入力した記録をもとに集計しています。</p>
+  </div>
+  <div class="card">
+    <div class="row"><b data-ja="月間レビュー" data-en="Monthly review">月間レビュー</b><input id="reviewMonth" type="month" onchange="renderInsights()" style="max-width:155px"></div>
+    <div id="monthlyReview" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <b data-ja="サブスク利用状況" data-en="Subscription usage">サブスク利用状況</b>
+    <canvas id="usageChart" height="180" style="width:100%;display:block;margin-top:12px"></canvas>
+    <div id="usageInsights"></div>
+    <p class="note" data-ja="利用状況は「利用した」を押して記録してください。利用回数は手動記録に基づきます。" data-en="Tap Used to log usage. Usage frequency is based on your manual logs.">利用状況は「利用した」を押して記録してください。利用回数は手動記録に基づきます。</p>
+  </div>
+</section>
+
 <section id="settings" class="page">
   <div class="eyebrow" data-ja="カスタマイズ" data-en="PREFERENCES">カスタマイズ</div>
   <div class="heading" data-ja="設定" data-en="Settings">設定</div>
@@ -321,7 +346,10 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   </div>
   <div class="card">
     <b data-ja="通知" data-en="Notifications">通知</b>
-    <p class="note" data-ja="予定通知機能は今後対応予定です。現在は通知送信に対応していません。" data-en="Event notifications are planned but not active yet.">予定通知機能は今後対応予定です。現在は通知送信に対応していません。</p>
+    <div class="tablerow"><span data-ja="ブラウザ通知を有効にする" data-en="Enable browser notifications">ブラウザ通知を有効にする</span><input type="checkbox" id="notifyEnabled" onchange="toggleNotifications(this.checked)"></div>
+    <div class="tablerow"><span data-ja="予定の通知" data-en="Event reminders">予定の通知</span><input type="checkbox" id="notifyEvents" onchange="setNotificationOption('events',this.checked)"></div>
+    <div class="tablerow"><span data-ja="サブスク支払日の通知" data-en="Subscription reminders">サブスク支払日の通知</span><input type="checkbox" id="notifySubs" onchange="setNotificationOption('subscriptions',this.checked)"></div>
+    <p class="note" data-ja="通知はこのページを開いている間に確認します。ブラウザを閉じている間の通知は保証されません。通知の許可が必要です。" data-en="Reminders are checked while this page is open. Notifications are not guaranteed when the browser is closed. Browser permission is required.">通知はこのページを開いている間に確認します。ブラウザを閉じている間の通知は保証されません。通知の許可が必要です。</p>
   </div>
   <div class="card">
     <b data-ja="データ" data-en="Data">データ</b>
@@ -337,6 +365,7 @@ nav button.active{background:var(--soft);color:var(--accent);font-weight:800}
   <button data-page="time" onclick="showPage('time')"><span class="ico">▦</span><span data-ja="カレンダー" data-en="Calendar">カレンダー</span></button>
   <button data-page="health" onclick="showPage('health')"><span class="ico">♡</span><span data-ja="歩数" data-en="Health">歩数</span></button>
   <button data-page="subscriptions" onclick="showPage('subscriptions')"><span class="ico">↻</span><span data-ja="サブスク" data-en="Subs">サブスク</span></button>
+  <button data-page="insights" onclick="showPage('insights')"><span class="ico">▥</span><span data-ja="分析" data-en="Insights">分析</span></button>
   <button data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span><span data-ja="設定" data-en="Settings">設定</span></button>
 </nav>
 
@@ -364,6 +393,9 @@ data.goal=data.goal||8000;
 data.customCategories=data.customCategories||[];
 data.pensions=data.pensions||{};
 data.subscriptions=data.subscriptions||[];
+data.usageLogs=data.usageLogs||[];
+data.notificationSettings=Object.assign({enabled:false,events:true,subscriptions:true,minutes:30},data.notificationSettings||{});
+data.events.forEach(x=>{x.skipDates=x.skipDates||[];x.recurrence=x.recurrence||'none'});
 if(data.showPension===undefined)data.showPension=true;
 let lang=localStorage.getItem('mthlang')||'ja';
 let theme=localStorage.getItem('mththeme')||'light';
@@ -394,6 +426,7 @@ function showPage(p){
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
  if(p==='time')renderCalendar();
  if(p==='subscriptions')renderSubscriptions();
+ if(p==='insights')renderInsights();
 }
 function setPensionDisplay(v){
   data.showPension=v;
@@ -561,7 +594,7 @@ function openSubscription(id=null){
    <div class="field"><label>${msg('次回支払日','Next payment date')}</label><input name="nextDate" type="date" required value="${s?esc(s.nextDate):todayISO}"></div>
    <div class="field"><label>${msg('メモ（任意）','Note (optional)')}</label><input name="note" maxlength="120" value="${s?esc(s.note||''):''}" placeholder="${msg('任意','Optional')}"></div>
    <button class="primary full" type="submit">${s?msg('変更を保存','Save changes'):msg('登録する','Add subscription')}</button>
-   ${s?`<button class="ghost full" style="margin-top:8px;color:var(--red)" type="button" onclick="deleteSubscription('${esc(s.id)}')">${msg('このサブスクを削除','Delete subscription')}</button>`:''}
+   ${s?`<button class="ghost full" style="margin-top:8px;color:var(--red)" type="button" onclick="deleteSubscription(${JSON.stringify(String(s.id))})">${msg('このサブスクを削除','Delete subscription')}</button>`:''}
   </form>`);
 }
 function saveSubscription(e,id){
@@ -653,9 +686,10 @@ function renderSubscriptions(){
   $('subscriptionYearly').style.fontSize=yearlyText.length>17?'12px':'17px';
   list.innerHTML=items.map(s=>`<div class="listitem subscription-card">
     <div class="row"><b>${esc(s.name)}</b><b>${formatCurrency(s.amount,s.currency)}</b></div>
-    <div class="row" style="margin-top:6px"><span class="note">${cycleLabel(s.cycle)} · ${msg('次回支払日','Next payment')}: ${esc(s.nextDate)}</span><button class="ghost event-delete" onclick="openSubscription('${esc(s.id)}')">${msg('編集','Edit')}</button></div>
+    <div class="row" style="margin-top:6px"><span class="note">${cycleLabel(s.cycle)} · ${msg('次回支払日','Next payment')}: ${esc(s.nextDate)}</span><button class="ghost event-delete" onclick="openSubscription(${JSON.stringify(String(s.id))})">${msg('編集','Edit')}</button></div>
     ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
-    <button class="secondary full" style="margin-top:8px" onclick="markSubscriptionPaid('${esc(s.id)}')">${msg('支払済みにする','Mark as paid')}</button>
+    <div class="row" style="margin-top:8px"><button class="secondary" onclick="logSubscriptionUse(${JSON.stringify(String(s.id))})">${msg('利用した','Used')}</button><button class="secondary" onclick="markSubscriptionPaid(${JSON.stringify(String(s.id))})">${msg('支払済みにする','Mark as paid')}</button></div>
+    <div class="note">${msg('利用回数','Uses')}: ${data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)).length}${data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)).length?` · ${msg('最終利用','Last used')}: ${data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)).map(u=>u.date).sort().reverse()[0]}`:''}</div>
   </div>`).join('')||`<div class="empty">${msg('サブスクはまだ登録されていません。','No subscriptions have been added yet.')}</div>`;
 }
 
@@ -789,7 +823,7 @@ function renderCalendar(){
  let out=weekdays.map(x=>`<div class="weekday">${x}</div>`).join('');
  for(let i=0;i<42;i++){
   let d=new Date(start);d.setDate(start.getDate()+i);let k=iso(d);
-  let ev=data.events.filter(x=>x.date===k),pay=data.paydays.filter(x=>x.date===k),subs=subscriptionsDueOn(k);
+  let ev=getEventsOn(k),pay=data.paydays.filter(x=>x.date===k),subs=subscriptionsDueOn(k);
   let pension=data.showPension&&getPensionDays(d.getFullYear()).some(x=>x.date===k);
   let labels='';
   ev.slice(0,2).forEach(x=>{let c=colorFor(x);labels+=`<span class="daylabel" style="background:${c[0]};color:${c[1]}">${esc(x.title)}</span>`});
@@ -812,25 +846,44 @@ function openEvent(){
   <div class="field"><label>${msg('開始','Start')}</label><input name="start" type="time" value="09:00"></div>
   <div class="field"><label>${msg('終了','End')}</label><input name="end" type="time" value="10:00"></div>
  </div>
+ <div class="field"><label>${msg('繰り返し','Repeat')}</label><select name="recurrence"><option value="none">${msg('繰り返さない','Does not repeat')}</option><option value="weekly">${msg('毎週','Weekly')}</option><option value="monthly">${msg('毎月','Monthly')}</option><option value="yearly">${msg('毎年','Yearly')}</option></select></div>
  <div class="field"><label>${msg('メモ','Note')}</label><input name="note" type="text"></div>
  <button class="primary full" type="submit">${msg('保存','Save')}</button></form>`);
 }
 function toggleTimes(el){$('times').style.display=el.checked?'none':'grid'}
 function addEvent(e){
  e.preventDefault();let f=new FormData(e.target);
- data.events.push({id:Date.now(),title:f.get('title'),date:f.get('date'),allDay:e.target.elements.allDay.checked,start:f.get('start'),end:f.get('end'),note:f.get('note'),colorIndex:data.events.length%6});
+ data.events.push({id:Date.now(),title:f.get('title'),date:f.get('date'),allDay:e.target.elements.allDay.checked,start:f.get('start'),end:f.get('end'),note:f.get('note'),colorIndex:data.events.length%6,recurrence:f.get('recurrence')||'none',skipDates:[]});
  selected=f.get('date');let d=new Date(selected+'T00:00:00');viewDate=new Date(d.getFullYear(),d.getMonth(),1);
  closeModal();save();renderCalendar();
 }
-function deleteEvent(id){
- let x=data.events.find(e=>e.id===id);if(!x)return;
- if(!confirm(msg(`「${x.title}」を削除してもよろしいですか？`,`Delete "${x.title}"?`)))return;
- data.events=data.events.filter(e=>e.id!==id);save();renderCalendar();
+function occurrenceMatches(x,date){
+ if(date<x.date||(x.skipDates||[]).includes(date))return false;
+ if(date===x.date)return true;
+ const a=new Date(x.date+'T00:00:00'),b=new Date(date+'T00:00:00');
+ if(x.recurrence==='weekly')return Math.round((b-a)/86400000)%7===0;
+ if(x.recurrence==='monthly'){const last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();return b.getDate()===Math.min(a.getDate(),last);}
+ if(x.recurrence==='yearly'){if(b.getMonth()!==a.getMonth())return false;const last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();return b.getDate()===Math.min(a.getDate(),last);}
+ return false;
+}
+function getEventsOn(date){return data.events.filter(x=>occurrenceMatches(x,date)).map(x=>({...x,occurrenceDate:date}));}
+function deleteEvent(id,date=selected){
+ let x=data.events.find(e=>String(e.id)===String(id));if(!x)return;
+ if(x.recurrence&&x.recurrence!=='none'&&date!==x.date){
+  const choice=confirm(msg('この日の予定だけを削除しますか？\n「キャンセル」を選ぶと繰り返し全体を削除します。','Delete only this occurrence? Cancel will delete the entire series.'));
+  if(choice){x.skipDates=x.skipDates||[];if(!x.skipDates.includes(date))x.skipDates.push(date);}
+  else if(confirm(msg('繰り返し予定全体を削除してもよろしいですか？','Delete the entire recurring series?')))data.events=data.events.filter(e=>String(e.id)!==String(id));
+  else return;
+ }else{
+  if(!confirm(msg(`「${x.title}」を削除してもよろしいですか？`,`Delete "${x.title}"?`)))return;
+  data.events=data.events.filter(e=>String(e.id)!==String(id));
+ }
+ save();renderCalendar();
 }
 function renderDayEvents(){
  let d=new Date(selected+'T00:00:00');
  $('selectedLabel').textContent=d.toLocaleDateString(lang==='ja'?'ja-JP':'en-US',{month:'long',day:'numeric',weekday:'short'})+' '+msg('の予定','events');
- let ev=data.events.filter(x=>x.date===selected),pay=data.paydays.filter(x=>x.date===selected),html='';
+ let ev=getEventsOn(selected),pay=data.paydays.filter(x=>x.date===selected),html='';
  pay.forEach(p=>html+=`<div class="event"><div class="event-actions"><b>💰 ${esc(p.name)}</b>${p.actual===null?`<button class="secondary" onclick="openActual(${p.id})">${msg('受取金額を入力','Enter amount')}</button>`:''}</div><div class="note">${p.actual===null?msg('受取金額の入力待ち','Amount pending'):money(p.actual)}</div></div>`);
  let pension=data.showPension?getPensionDays(d.getFullYear()).find(x=>x.date===selected):null;
  if(pension){
@@ -841,21 +894,8 @@ function renderDayEvents(){
    <div class="note">${actual===null||actual===undefined?msg('受取額の入力待ち','Amount pending'):money(actual)}</div>
   </div>`;
  }
-subscriptionsDueOn(selected).forEach(s=>{
-  const sid=String(s.id);
-  html+=`<div class="event subscription-card">
-    <div class="event-actions">
-      <b>↻ ${esc(s.name)}</b>
-      <b>${formatCurrency(s.amount,s.currency)}</b>
-    </div>
-    <div class="note">${msg('サブスク支払日','Subscription payment')} · ${cycleLabel(s.cycle)}</div>
-    <div class="row" style="margin-top:8px">
-      <button class="secondary" onclick="markSubscriptionPaid('${esc(sid)}')">${msg('支払済みにする','Mark as paid')}</button>
-      <button class="ghost event-delete" onclick="openSubscription('${esc(sid)}')">${msg('編集','Edit')}</button>
-    </div>
-  </div>`;
-});
- ev.forEach(x=>{let c=colorFor(x);html+=`<div class="event"><div class="event-actions"><span class="event-title" style="background:${c[0]};color:${c[1]}">${x.allDay?'📌':'🗓️'} ${esc(x.title)}</span><button class="ghost event-delete" onclick="deleteEvent(${x.id})">${msg('削除','Delete')}</button></div><div class="note">${x.allDay?msg('時間帯の設定なし','No time set'):esc((x.start||'')+' – '+(x.end||''))}${x.note?' · '+esc(x.note):''}</div></div>`});
+ subscriptionsDueOn(selected).forEach(s=>{const sid=JSON.stringify(String(s.id));html+=`<div class="event subscription-card"><div class="event-actions"><b>↻ ${esc(s.name)}</b><b>${formatCurrency(s.amount,s.currency)}</b></div><div class="note">${msg('サブスク支払日','Subscription payment')} · ${cycleLabel(s.cycle)}</div><div class="row" style="margin-top:8px"><button class="secondary" onclick="markSubscriptionPaid(${sid})">${msg('支払済みにする','Mark as paid')}</button><button class="ghost event-delete" onclick="openSubscription(${sid})">${msg('編集','Edit')}</button></div></div>`});
+ ev.forEach(x=>{let c=colorFor(x);html+=`<div class="event"><div class="event-actions"><span class="event-title" style="background:${c[0]};color:${c[1]}">${x.allDay?'📌':'🗓️'} ${esc(x.title)}</span><button class="ghost event-delete" onclick="deleteEvent(${JSON.stringify(String(x.id))},'${selected}')">${msg('削除','Delete')}</button></div><div class="note">${x.allDay?msg('時間帯の設定なし','No time set'):esc((x.start||'')+' – '+(x.end||''))}${x.note?' · '+esc(x.note):''}${x.recurrence&&x.recurrence!=='none'?' · '+msg('繰り返し','Repeats')+' '+(x.recurrence==='weekly'?msg('毎週','weekly'):x.recurrence==='monthly'?msg('毎月','monthly'):msg('毎年','yearly')):''}</div></div>`});
  $('dayEvents').innerHTML=html||`<div class="empty">${msg('まだ予定がありません','No events yet')}</div>`;
 }
 
@@ -874,16 +914,60 @@ function saveSteps(e){
  closeModal();save();
 }
 function deleteSteps(date){
-  if(!Object.prototype.hasOwnProperty.call(data.steps,date))return;
-
-  if(!confirm(msg(
-    `${date}の歩数記録を削除してもよろしいですか？`,
-    `Delete step record for ${date}?`
-  )))return;
-
-  delete data.steps[date];
-  save();
+ if(!Object.prototype.hasOwnProperty.call(data.steps,date))return;
+ if(!confirm(msg(`${date}の歩数記録を削除してもよろしいですか？`,`Delete the step record for ${date}?`)))return;
+ delete data.steps[date];save();
 }
+
+/* Subscription usage, charts, monthly review and browser reminders */
+function logSubscriptionUse(id){
+ const s=data.subscriptions.find(x=>String(x.id)===String(id));if(!s)return;
+ data.usageLogs.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,5),subscriptionId:String(id),date:todayISO});save();
+}
+function drawBars(canvasId,labels,series){
+ const c=$(canvasId);if(!c)return;const w=Math.max(280,c.clientWidth||320),h=180,dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const max=Math.max(1,...series.flatMap(s=>s.values));const left=30,right=8,top=12,bottom=28,plotH=h-top-bottom,plotW=w-left-right;
+ ctx.font='10px sans-serif';ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line');
+ for(let i=0;i<4;i++){let y=top+plotH*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();}
+ const group=plotW/Math.max(1,labels.length),bw=Math.max(3,Math.min(13,group/(series.length+1)));
+ labels.forEach((lab,i)=>{series.forEach((s,j)=>{let val=s.values[i]||0,bh=val/max*(plotH-5),x=left+i*group+(group-(series.length*bw+2))/2+j*(bw+2);ctx.fillStyle=s.color;ctx.fillRect(x,top+plotH-bh,bw,bh)});if(labels.length<=7||i%2===0){ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.textAlign='center';ctx.fillText(lab,left+i*group+group/2,h-8)}});
+}
+function getInsightBuckets(mode){
+ const count=mode==='week'?7:mode==='year'?12:6,labels=[],keys=[];
+ for(let i=count-1;i>=0;i--){let d=new Date(today.getFullYear(),today.getMonth(),today.getDate());if(mode==='week')d.setDate(d.getDate()-i);else d.setMonth(d.getMonth()-i,1);let key=mode==='week'?iso(d):d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');keys.push(key);labels.push(mode==='week'?String(d.getMonth()+1)+'/'+d.getDate():String(d.getMonth()+1)+'月');}
+ return {keys,labels};
+}
+function renderInsights(){
+ const mode=$('insightPeriod')?.value||'month',b=getInsightBuckets(mode);
+ const income=b.keys.map(k=>data.records.filter(r=>(mode==='week'?r.date===k:r.date.startsWith(k))&&r.type==='income').reduce((a,r)=>a+r.amount,0));
+ const expenses=b.keys.map(k=>data.records.filter(r=>(mode==='week'?r.date===k:r.date.startsWith(k))&&r.type==='expense').reduce((a,r)=>a+r.amount,0));
+ drawBars('moneyChart',b.labels,[{values:income,color:'#16865d'},{values:expenses,color:'#d65b68'}]);
+ const steps=b.keys.map(k=>mode==='week'?(data.steps[k]||0):Object.entries(data.steps).filter(([d])=>d.startsWith(k)).reduce((a,[,v])=>a+v,0));
+ drawBars('stepsChart',b.labels,[{values:steps,color:'#5267df'}]);
+ const month=$('reviewMonth')?.value||todayISO.slice(0,7);if($('reviewMonth')&&!$('reviewMonth').value)$('reviewMonth').value=month;
+ const rs=data.records.filter(r=>r.date.startsWith(month)),inc=rs.filter(r=>r.type==='income').reduce((a,r)=>a+r.amount,0),exp=rs.filter(r=>r.type==='expense').reduce((a,r)=>a+r.amount,0);
+ const st=Object.entries(data.steps).filter(([d])=>d.startsWith(month)),stepTotal=st.reduce((a,[,v])=>a+v,0),evCount=data.events.reduce((n,x)=>n+(x.date.startsWith(month)?1:0),0);
+ $('monthlyReview').innerHTML=`<div class="tablerow"><span>${msg('収入','Income')}</span><b class="income">${money(inc)}</b></div><div class="tablerow"><span>${msg('支出','Expenses')}</span><b class="expense">${money(exp)}</b></div><div class="tablerow"><span>${msg('収支','Balance')}</span><b>${money(inc-exp)}</b></div><div class="tablerow"><span>${msg('記録された歩数','Logged steps')}</span><b>${stepTotal.toLocaleString()} ${msg('歩','steps')}</b></div><div class="tablerow"><span>${msg('登録予定数','Events registered')}</span><b>${evCount}</b></div>`;
+ const usage=data.subscriptions.map(s=>({name:s.name,count:data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)&&u.date.startsWith(month)).length,amount:s.amount,currency:s.currency}));
+ drawBars('usageChart',usage.map(x=>x.name.slice(0,7)),[{values:usage.map(x=>x.count),color:'#8b5cf6'}]);
+ $('usageInsights').innerHTML=usage.map(x=>`<div class="tablerow"><span>${esc(x.name)}</span><b>${x.count}${msg('回',' uses')} · ${x.count?formatCurrency(x.amount/x.count,x.currency)+msg('/回','/use'):msg('利用記録なし','No usage logged')}</b></div>`).join('')||`<div class="empty">${msg('サブスクを登録すると利用状況を分析できます。','Add subscriptions to analyze usage.')}</div>`;
+}
+function toggleNotifications(enabled){
+ data.notificationSettings.enabled=enabled;
+ if(enabled&&'Notification'in window){Notification.requestPermission().then(p=>{if(p!=='granted'){data.notificationSettings.enabled=false;if($('notifyEnabled'))$('notifyEnabled').checked=false;alert(msg('ブラウザ通知が許可されていません。ブラウザの設定をご確認ください。','Notifications were not permitted. Check browser settings.'));}save();});}
+ else if(enabled){data.notificationSettings.enabled=false;alert(msg('このブラウザは通知に対応していません。','This browser does not support notifications.'));}
+ save();
+}
+function setNotificationOption(key,value){data.notificationSettings[key]=value;save()}
+const sentReminderKeys=new Set();
+function checkReminders(){
+ const n=data.notificationSettings;if(!n?.enabled||!('Notification'in window)||Notification.permission!=='granted')return;
+ const now=new Date();const todayKey=todayISO;
+ if(n.events){getEventsOn(todayKey).forEach(x=>{if(x.allDay)return;const [hh,mm]=(x.start||'09:00').split(':').map(Number),when=new Date(now.getFullYear(),now.getMonth(),now.getDate(),hh,mm);const diff=(when-now)/60000,key='e'+x.id+todayKey;if(diff>=0&&diff<=n.minutes&&!sentReminderKeys.has(key)){new Notification(msg('予定のお知らせ','Event reminder'),{body:x.title});sentReminderKeys.add(key)}})}
+ if(n.subscriptions)subscriptionsDueOn(todayKey).forEach(x=>{const key='s'+x.id+todayKey;if(!sentReminderKeys.has(key)){new Notification(msg('サブスク支払日','Subscription due'),{body:x.name});sentReminderKeys.add(key)}});
+}
+
 /* Main display */
 function render(){
  let ym=todayISO.slice(0,7),rs=data.records.filter(r=>r.date.startsWith(ym));
@@ -898,6 +982,8 @@ function render(){
   let pct=b?Math.min(100,used/b*100):0;
   return `<div style="margin:10px 0"><div class="row"><b>${esc(categoryLabel(c))}</b><span class="note">${money(used)} / ${money(b)}</span></div><div class="progress"><i style="width:${pct}%;background:${used>b?'var(--red)':'var(--accent)'}"></i></div><div class="note">${used>b?msg('予算超過','Over budget')+' '+money(used-b):msg('残り','Remaining')+' '+money(b-used)}</div></div>`;
  }).join('');
+ const over=Object.entries(data.budgets).map(([c,b])=>({c,b,used:rs.filter(r=>r.type==='expense'&&r.category===c).reduce((a,r)=>a+r.amount,0)})).find(x=>x.b>0&&x.used/x.b>0.8);
+ $('smartBudget').textContent=over?msg(`${categoryLabel(over.c)}の予算に近づいています。残りは${money(Math.max(0,over.b-over.used))}です。`,`You're approaching the ${categoryLabel(over.c)} budget. ${money(Math.max(0,over.b-over.used))} remains.`):'';
 
  $('paydays').innerHTML=data.paydays.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<div class="listitem"><div class="row"><b>${esc(p.name)}</b><span class="note">${esc(p.date)}</span></div><div class="row"><span class="note">${p.actual===null?msg('受取額未入力','Amount not entered'):money(p.actual)}</span>${p.actual===null?`<button class="secondary" onclick="openActual(${p.id})">${msg('金額入力','Enter amount')}</button>`:''}</div></div>`).join('');
 
@@ -913,19 +999,10 @@ function render(){
  $('stepbar').style.width=Math.min(100,st/data.goal*100)+'%';
  $('stepPct').textContent=Math.round(st/data.goal*100)+'%';
  $('stepGoalText').textContent=msg('目標 ','Goal ')+data.goal.toLocaleString()+msg('歩',' steps');
-$('stepHistory').innerHTML=Object.entries(data.steps)
-  .sort((a,b)=>b[0].localeCompare(a[0]))
-  .slice(0,7)
-  .map(([d,n])=>`
-    <div class="tablerow">
-      <span>${esc(d)}</span>
-      <b>${n.toLocaleString()} steps</b>
-      <button class="ghost event-delete" onclick="deleteSteps('${esc(d)}')">
-        ${msg('削除','Delete')}
-      </button>
-    </div>
-  `).join('')||`<div class="empty">${msg('記録はまだありません','No step history yet')}</div>`;
+ $('stepHistory').innerHTML=Object.entries(data.steps).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).map(([d,n])=>`<div class="tablerow"><span>${esc(d)}</span><b>${n.toLocaleString()} steps</b><button class="ghost event-delete" onclick="deleteSteps('${d}')">${msg('削除','Delete')}</button></div>`).join('')||`<div class="empty">${msg('記録はまだありません','No step history yet')}</div>`;
  if($('time').classList.contains('active'))renderCalendar();
+ if($('insights').classList.contains('active'))renderInsights();
+ if($('notifyEnabled')){$('notifyEnabled').checked=!!data.notificationSettings.enabled;$('notifyEvents').checked=data.notificationSettings.events!==false;$('notifySubs').checked=data.notificationSettings.subscriptions!==false;}
 }
 
 /* Initial setup */
@@ -933,9 +1010,11 @@ document.documentElement.dataset.theme=theme;
 $('theme').value=theme;
 $('language').value=lang;
 $('showPension').checked=data.showPension;
+if($('reviewMonth'))$('reviewMonth').value=todayISO.slice(0,7);
 setLang(lang);
 setTheme(theme);
 render();
+checkReminders();setInterval(checkReminders,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});window.addEventListener('resize',()=>{if($('insights').classList.contains('active'))renderInsights()});
 </script>
 </body>
 </html>
