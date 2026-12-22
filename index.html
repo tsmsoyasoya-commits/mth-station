@@ -553,7 +553,7 @@ function openSubscription(id=null){
   const s=id===null?null:data.subscriptions.find(x=>String(x.id)===String(id));
   if(id!==null&&!s)return;
   openModal(`<h3>${s?msg('サブスクを編集','Edit subscription'):msg('サブスクを追加','Add subscription')}</h3>
-  <form onsubmit="saveSubscription(event,${s?JSON.stringify(String(s.id)):'null'})">
+  <form onsubmit="saveSubscription(event,${s?`'${esc(s.id)}'`:'null'})">
    <div class="field"><label>${msg('サービス名','Service name')}</label><input name="name" maxlength="50" required value="${s?esc(s.name):''}" placeholder="例：Apple Music"></div>
    <div class="field"><label>${msg('料金','Price')}</label><input name="price" type="number" min="0" step="0.01" inputmode="decimal" required value="${s?esc(s.amount):''}" placeholder="例：1500"></div>
    <div class="field"><label>${msg('通貨','Currency')}</label><select name="currency">${subscriptionCurrencies.map(c=>`<option value="${c}" ${(s?s.currency:'JPY')===c?'selected':''}>${currencyLabel(c)}</option>`).join('')}</select></div>
