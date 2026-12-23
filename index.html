@@ -394,6 +394,7 @@ data.customCategories=data.customCategories||[];
 data.pensions=data.pensions||{};
 data.subscriptions=data.subscriptions||[];
 data.usageLogs=data.usageLogs||[];
+data.usageFrequency=data.usageFrequency||{};
 data.notificationSettings=Object.assign({enabled:false,events:true,subscriptions:true,minutes:30},data.notificationSettings||{});
 data.events.forEach(x=>{x.skipDates=x.skipDates||[];x.recurrence=x.recurrence||'none'});
 if(data.showPension===undefined)data.showPension=true;
@@ -688,8 +689,18 @@ function renderSubscriptions(){
     <div class="row"><b>${esc(s.name)}</b><b>${formatCurrency(s.amount,s.currency)}</b></div>
     <div class="row" style="margin-top:6px"><span class="note">${cycleLabel(s.cycle)} · ${msg('次回支払日','Next payment')}: ${esc(s.nextDate)}</span><button class="ghost event-delete" onclick="openSubscription(${JSON.stringify(String(s.id))})">${msg('編集','Edit')}</button></div>
     ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
-    <div class="row" style="margin-top:8px"><button class="secondary" onclick="logSubscriptionUse(${JSON.stringify(String(s.id))})">${msg('利用した','Used')}</button><button class="secondary" onclick="markSubscriptionPaid(${JSON.stringify(String(s.id))})">${msg('支払済みにする','Mark as paid')}</button></div>
-    <div class="note">${msg('利用回数','Uses')}: ${data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)).length}${data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)).length?` · ${msg('最終利用','Last used')}: ${data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)).map(u=>u.date).sort().reverse()[0]}`:''}</div>
+   <div class="row" style="margin-top:8px">
+  <button class="secondary" onclick="openSubscriptionFrequency(${JSON.stringify(String(s.id))})">
+    ${msg('利用頻度','Usage frequency')}
+  </button>
+  <button class="secondary" onclick="markSubscriptionPaid(${JSON.stringify(String(s.id))})">
+    ${msg('支払済みにする','Mark as paid')}
+  </button>
+</div>
+<div class="note">
+  ${msg('今月の利用頻度','This month')}:
+  ${data.usageFrequency[String(s.id)+'|'+todayISO.slice(0,7)]||msg('未設定','Not set')}
+</div>
   </div>`).join('')||`<div class="empty">${msg('サブスクはまだ登録されていません。','No subscriptions have been added yet.')}</div>`;
 }
 
@@ -846,11 +857,38 @@ function openEvent(){
   <div class="field"><label>${msg('開始','Start')}</label><input name="start" type="time" value="09:00"></div>
   <div class="field"><label>${msg('終了','End')}</label><input name="end" type="time" value="10:00"></div>
  </div>
- <div class="field"><label>${msg('繰り返し','Repeat')}</label><select name="recurrence"><option value="none">${msg('繰り返さない','Does not repeat')}</option><option value="weekly">${msg('毎週','Weekly')}</option><option value="monthly">${msg('毎月','Monthly')}</option><option value="yearly">${msg('毎年','Yearly')}</option></select></div>
+ <div class="field">
+  <button type="button" class="secondary full"
+    onclick="toggleRecurrenceOptions()">
+    ◯ ${msg('定期的な予定','Recurring event')}
+  </button>
+
+  <div id="recurrenceOptions"
+       style="display:none;margin-top:9px">
+
+    <label>${msg('繰り返す周期','Repeat interval')}</label>
+
+    <select name="recurrence">
+      <option value="none">${msg('定期的にしない','Does not repeat')}</option>
+      <option value="weekly">${msg('週','Weekly')}</option>
+      <option value="monthly">${msg('月','Monthly')}</option>
+      <option value="yearly">${msg('年','Yearly')}</option>
+    </select>
+
+  </div>
+</div>
  <div class="field"><label>${msg('メモ','Note')}</label><input name="note" type="text"></div>
  <button class="primary full" type="submit">${msg('保存','Save')}</button></form>`);
 }
 function toggleTimes(el){$('times').style.display=el.checked?'none':'grid'}
+function toggleRecurrenceOptions(){
+  const box=$('recurrenceOptions');
+
+  if(box){
+    box.style.display=
+      box.style.display==='none'?'block':'none';
+  }
+}
 function addEvent(e){
  e.preventDefault();let f=new FormData(e.target);
  data.events.push({id:Date.now(),title:f.get('title'),date:f.get('date'),allDay:e.target.elements.allDay.checked,start:f.get('start'),end:f.get('end'),note:f.get('note'),colorIndex:data.events.length%6,recurrence:f.get('recurrence')||'none',skipDates:[]});
@@ -868,17 +906,55 @@ function occurrenceMatches(x,date){
 }
 function getEventsOn(date){return data.events.filter(x=>occurrenceMatches(x,date)).map(x=>({...x,occurrenceDate:date}));}
 function deleteEvent(id,date=selected){
- let x=data.events.find(e=>String(e.id)===String(id));if(!x)return;
- if(x.recurrence&&x.recurrence!=='none'&&date!==x.date){
-  const choice=confirm(msg('この日の予定だけを削除しますか？\n「キャンセル」を選ぶと繰り返し全体を削除します。','Delete only this occurrence? Cancel will delete the entire series.'));
-  if(choice){x.skipDates=x.skipDates||[];if(!x.skipDates.includes(date))x.skipDates.push(date);}
-  else if(confirm(msg('繰り返し予定全体を削除してもよろしいですか？','Delete the entire recurring series?')))data.events=data.events.filter(e=>String(e.id)!==String(id));
-  else return;
- }else{
-  if(!confirm(msg(`「${x.title}」を削除してもよろしいですか？`,`Delete "${x.title}"?`)))return;
-  data.events=data.events.filter(e=>String(e.id)!==String(id));
- }
- save();renderCalendar();
+
+  const x=data.events.find(
+    e=>String(e.id)===String(id)
+  );
+
+  if(!x)return;
+
+  if(x.recurrence&&x.recurrence!=='none'){
+
+    const whole=confirm(
+      msg(
+        '繰り返し予定をすべて削除しますか？\n「キャンセル」を選ぶと、この日だけを削除します。',
+        'Delete the entire recurring series?\nChoose Cancel to delete only this occurrence.'
+      )
+    );
+
+    if(whole){
+
+      data.events=data.events.filter(
+        e=>String(e.id)!==String(id)
+      );
+
+    }else{
+
+      x.skipDates=x.skipDates||[];
+
+      if(!x.skipDates.includes(date)){
+        x.skipDates.push(date);
+      }
+
+    }
+
+  }else{
+
+    if(!confirm(
+      msg(
+        `「${x.title}」を削除してもよろしいですか？`,
+        `Delete "${x.title}"?`
+      )
+    ))return;
+
+    data.events=data.events.filter(
+      e=>String(e.id)!==String(id)
+    );
+
+  }
+
+  save();
+  renderCalendar();
 }
 function renderDayEvents(){
  let d=new Date(selected+'T00:00:00');
@@ -920,9 +996,107 @@ function deleteSteps(date){
 }
 
 /* Subscription usage, charts, monthly review and browser reminders */
-function logSubscriptionUse(id){
- const s=data.subscriptions.find(x=>String(x.id)===String(id));if(!s)return;
- data.usageLogs.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,5),subscriptionId:String(id),date:todayISO});save();
+function openSubscriptionFrequency(id,month=todayISO.slice(0,7)){
+
+  const s=data.subscriptions.find(
+    x=>String(x.id)===String(id)
+  );
+
+  if(!s)return;
+
+  const key=String(id)+'|'+month;
+  const value=data.usageFrequency[key]||0;
+
+  openModal(`
+    <h3>${msg('利用頻度','Usage frequency')} · ${esc(s.name)}</h3>
+
+    <div class="field">
+      <label>${msg('対象の月','Month')}</label>
+
+      <input
+        id="frequencyMonth"
+        type="month"
+        value="${esc(month)}"
+        onchange="renderFrequencyGauge('${esc(String(id))}',this.value)"
+      >
+    </div>
+
+    <div id="frequencyGauge">
+      ${frequencyGaugeHTML(String(id),month,value)}
+    </div>
+  `);
+}
+
+
+function frequencyGaugeHTML(id,month,value){
+
+  return `
+    <div style="text-align:center;margin:12px 0 8px;font-weight:700;font-size:18px">
+      ${esc(month.replace('-','年')+'月')}
+    </div>
+
+    <p class="note">
+      ${msg(
+        'その月の利用頻度を10段階で選択してください。',
+        'Choose the usage frequency for this month on a 10-point scale.'
+      )}
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px">
+
+      ${Array.from({length:10},(_,i)=>i+1).map(n=>`
+        <button
+          type="button"
+          class="${n===value?'primary':'secondary'}"
+          style="min-height:42px"
+          onclick="setSubscriptionFrequency('${esc(id)}','${esc(month)}',${n})"
+        >
+          ${n}
+        </button>
+      `).join('')}
+
+    </div>
+
+    <div class="row note" style="margin-top:8px">
+      <span>${msg('少ない','Rarely')}</span>
+      <span>${msg('多い','Very often')}</span>
+    </div>
+
+    <div class="progress" style="margin-top:8px">
+      <i style="width:${Math.max(0,Math.min(100,value*10))}%;background:var(--accent)"></i>
+    </div>
+
+    <div class="note" style="text-align:center;margin-top:8px">
+      ${value?`${value} / 10`:msg('未選択','Not selected')}
+    </div>
+  `;
+}
+
+
+function renderFrequencyGauge(id,month){
+
+  const box=$('frequencyGauge');
+
+  if(!box||!/^\d{4}-\d{2}$/.test(month))return;
+
+  const value=data.usageFrequency[String(id)+'|'+month]||0;
+
+  box.innerHTML=frequencyGaugeHTML(
+    String(id),
+    month,
+    value
+  );
+}
+
+
+function setSubscriptionFrequency(id,month,value){
+
+  data.usageFrequency[String(id)+'|'+month]=value;
+
+  localStorage.setItem('mthdata',JSON.stringify(data));
+
+  renderFrequencyGauge(id,month);
+  renderSubscriptions();
 }
 function drawBars(canvasId,labels,series){
  const c=$(canvasId);if(!c)return;const w=Math.max(280,c.clientWidth||320),h=180,dpr=window.devicePixelRatio||1;
@@ -949,9 +1123,29 @@ function renderInsights(){
  const rs=data.records.filter(r=>r.date.startsWith(month)),inc=rs.filter(r=>r.type==='income').reduce((a,r)=>a+r.amount,0),exp=rs.filter(r=>r.type==='expense').reduce((a,r)=>a+r.amount,0);
  const st=Object.entries(data.steps).filter(([d])=>d.startsWith(month)),stepTotal=st.reduce((a,[,v])=>a+v,0),evCount=data.events.reduce((n,x)=>n+(x.date.startsWith(month)?1:0),0);
  $('monthlyReview').innerHTML=`<div class="tablerow"><span>${msg('収入','Income')}</span><b class="income">${money(inc)}</b></div><div class="tablerow"><span>${msg('支出','Expenses')}</span><b class="expense">${money(exp)}</b></div><div class="tablerow"><span>${msg('収支','Balance')}</span><b>${money(inc-exp)}</b></div><div class="tablerow"><span>${msg('記録された歩数','Logged steps')}</span><b>${stepTotal.toLocaleString()} ${msg('歩','steps')}</b></div><div class="tablerow"><span>${msg('登録予定数','Events registered')}</span><b>${evCount}</b></div>`;
- const usage=data.subscriptions.map(s=>({name:s.name,count:data.usageLogs.filter(u=>String(u.subscriptionId)===String(s.id)&&u.date.startsWith(month)).length,amount:s.amount,currency:s.currency}));
- drawBars('usageChart',usage.map(x=>x.name.slice(0,7)),[{values:usage.map(x=>x.count),color:'#8b5cf6'}]);
- $('usageInsights').innerHTML=usage.map(x=>`<div class="tablerow"><span>${esc(x.name)}</span><b>${x.count}${msg('回',' uses')} · ${x.count?formatCurrency(x.amount/x.count,x.currency)+msg('/回','/use'):msg('利用記録なし','No usage logged')}</b></div>`).join('')||`<div class="empty">${msg('サブスクを登録すると利用状況を分析できます。','Add subscriptions to analyze usage.')}</div>`;
+const usage=data.subscriptions.map(s=>({
+  name:s.name,
+  score:data.usageFrequency[String(s.id)+'|'+month]||0
+}));
+
+drawBars(
+  'usageChart',
+  usage.map(x=>x.name.slice(0,7)),
+  [{values:usage.map(x=>x.score),color:'#8b5cf6'}]
+);
+
+$('usageInsights').innerHTML=usage.map(x=>`
+  <div class="tablerow">
+    <span>${esc(x.name)}</span>
+    <b>
+      ${x.score?x.score+msg(' / 10',' / 10'):msg('未設定','Not set')}
+    </b>
+  </div>
+`).join('')||`
+  <div class="empty">
+    ${msg('サブスクを登録すると利用頻度を記録できます。','Add subscriptions to track usage frequency.')}
+  </div>
+`;
 }
 function toggleNotifications(enabled){
  data.notificationSettings.enabled=enabled;
